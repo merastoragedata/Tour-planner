@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v70 (30 Nov): watermark choice never applied (all phones): the Aadhaar page cache key aaSig read window.IDC, but IDC is a const (not on window), so the key had no watermark and the first page was reused; now reads IDC directly. Also iPhone canvas memory cap: canvas memory cap; large off-page canvases are emptied after toDataURL/toBlob (HTMLCanvasElement patch in v70js); aaShow shows the drawing error instead of failing silently; wmSet toasts the choice.
 DONE v69 (30 Nov): Vivekananda entry-pass pop-up #vrmp (shows from 30 Nov) had z-index 10050 and sat over the Aadhaar page #aav (9500) and the viewer, so their buttons did not respond: now z-index 9400 (under every overlay). Viewer gets a second floating ✕ Close at the bottom (.vwx2).
 DONE v68 (28 Nov): unsent expense/payment changes (PEND) never expire: the phone keeps them and re-sends after every pull until the server has the same entry (live check 28 Nov: server held only 1 expense, e1795836692552 Rs150 Stay extra h+s, shown correctly in statement, report, PDF/Excel; the others had been overwritten before v66).
 DONE v66 (28 Nov): expenses save in one go: split defaults to equal (xfReset); exp and pm lists are merged on every yatra_kv GET (fetch wrapper) with this phone's unsent changes (PEND new/edited ids win 5 min, TOMB deleted ids stay deleted; kept in localStorage yatra_v66) and pushed back when the merge differs, so a pull no longer wipes a just-saved expense and two phones no longer overwrite each other.
@@ -7324,7 +7325,7 @@ window.aaShow=async function(u,vo){const a=await pilAA(u);if(!a.f&&!a.b)return s
  o.innerHTML=`<div class="aavb"><button type="button" class="ic" onclick="document.getElementById('aav').remove()" aria-label="Back">←</button><b>${E(P[u])}</b><span class="sp"></span>${vo?'':`<button type="button" onclick="aaPdf('${u}')">⬇ PDF</button><button type="button" onclick="aaPdf('${u}',1)">🟢 ${tt('Share','भेजें')}</button>`}</div>
  ${vo?`<p class="aavo">${tt('View only · to save or print use ⬇ Downloads at the top','केवल देखें · सहेजने या प्रिंट के लिए ऊपर ⬇ डाउनलोड')}</p>`:`<div class="aause"><b class="wmt">💧 ${tt('Watermark','वॉटरमार्क')}</b>${wmChips("aaShow('"+u+"')")}</div>`}
  <div class="aavs"><p class="mut">${tt('Preparing the page…','पेज तैयार हो रहा है…')}</p></div>`;
- try{const pg=await idPages([u]);const b=o.querySelector('.aavs');if(b)b.innerHTML=`<img class="aaimg" src="${pg[0].jpg}" alt="">`}catch(e){}};
+ try{const pg=await idPages([u]);const b=o.querySelector('.aavs');if(b)b.innerHTML=`<img class="aaimg" src="${pg[0].jpg}" alt="">`}catch(e){const b=o.querySelector('.aavs');if(b)b.innerHTML=`<p class="mut">${tt('Could not draw the page','पेज नहीं बन सका')} (${E(String(e&&e.message||e).slice(0,120))}). ${tt('Close and open again.','बंद करके फिर खोलें।')}</p>`}};
 window.aaPdf=async function(u,share){say(tt('Preparing…','तैयार हो रहा है…'));try{const pg=await idPages([u]);const b=idPdf(pg.map(p=>p.jpg)),nm='Aadhaar-'+safe(String(P[u]).split(' ')[0])+'.pdf';cPut('bundle/'+nm,b);
  if(share){const f=new File([b],nm,{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name=='AbortError')return}}saveBlob(b,nm)}catch(e){say(tt('Could not make the page','पेज नहीं बना'))}};
 
@@ -7686,7 +7687,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v69-20261130';
+const BUILD='v70-20261130';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8020,8 +8021,8 @@ setTimeout(libs,1500);
 
 /* 2. Aadhaar pages are drawn once per person + watermark, then reused */
 const AAM=new Map();
-const aaSig=u=>{let r={};try{r=pR(u)||{}}catch(e){}const im=(window.IDC&&IDC.ims&&IDC.ims[u])||ST['img_aa_'+u]||{};const L=x=>x?String(x).length+String(x).slice(-24):'';
- return [u,P[u],r.age,r.aa,L(im.f),L(im.b),window.IDC?JSON.stringify([IDC.mode,IDC.use,IDC.txt]):''].join('|')};
+const aaSig=u=>{let r={};try{r=pR(u)||{}}catch(e){}const IC=typeof IDC!='undefined'?IDC:null;const im=(IC&&IC.ims&&IC.ims[u])||ST['img_aa_'+u]||{};const L=x=>x?String(x).length+String(x).slice(-24):'';
+ return [u,P[u],r.age,r.aa,L(im.f),L(im.b),IC?JSON.stringify([IC.mode,IC.use,IC.txt]):''].join('|')};
 if(typeof idPages=='function'){const _ip=idPages;idPages=async function(sel){const out=[],need=[];for(const u of sel){const k=aaSig(u),m=AAM.get(k);if(m)out.push(m);else{out.push(null);need.push(u)}}
   if(need.length){const got=await _ip.call(this,need);for(const g of got){AAM.set(aaSig(g.u),g);const i=sel.indexOf(g.u);if(i>=0)out[i]=g}}
   return out.filter(Boolean)};window.idPages=idPages}
@@ -8696,6 +8697,19 @@ const F=window.fetch;window.fetch=async function(u,o){const r=await F.apply(this
  const out=rows.map(x=>{if(!x||!KEYS.includes(x.key))return x;const mv=merge(x.key,x.val);if(js(mv)!==js(x.val)){ch=1;push.push(x.key)}SNAP[x.key]=new Map(mv.map(y=>[idOf(y),js(y)]));return Object.assign({},x,{val:mv})});
  if(!ch)return r;setTimeout(()=>push.forEach(k=>{try{raw(k)}catch(e){}}),600);
  return new Response(JSON.stringify(out),{status:r.status,statusText:r.statusText,headers:r.headers})}catch(e){return r}};
+})();
+</script>
+<script id="v70js">
+/* v70 (30 Nov): iPhone Safari caps the memory of all canvases together; every Aadhaar/pass page drawn at 1240x1754 kept its canvas,
+   so after a few redraws a new canvas could not be drawn and the watermark choice seemed to do nothing. Large canvases that are not on
+   the page are emptied (width/height 0) right after their picture is taken, which frees that memory at once. A watermark tap says what
+   was chosen, and the build shows in Settings so an old copy on a phone is easy to spot. */
+(function(){
+const free=c=>{try{if(c&&!c.isConnected&&c.width*c.height>=600000)setTimeout(()=>{try{if(!c.isConnected){c.width=0;c.height=0}}catch(e){}},0)}catch(e){}};
+const P=HTMLCanvasElement.prototype,tD=P.toDataURL,tB=P.toBlob;
+P.toDataURL=function(){const r=tD.apply(this,arguments);free(this);return r};
+if(tB)P.toBlob=function(cb,...a){const c=this;return tB.call(this,function(b){try{cb(b)}finally{free(c)}},...a)};
+const _ws=window.wmSet;if(typeof _ws=='function')window.wmSet=function(k){try{toast((ST.lang=='hi'?'वॉटरमार्क: ':'Watermark: ')+(k=='acc'?'Hotel check-in':k=='mandir'?'Mandir darshan':k=='custom'?'Own text':'None'))}catch(e){}return _ws.apply(this,arguments)};
 })();
 </script>
 <style id="v59css">
