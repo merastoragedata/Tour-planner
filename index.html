@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v71 (30 Nov): REAL PLACES (code inside v60js): GEO table of stays (coords; a:1 = approximate, not listed online: Madurai Birla, Trichy, Rameswaram, Tirupati, Kanchipuram) with nearest itinerary landmark; geoClip = stay drone clip placing stay at true bearing/distance (scaled), walking route, distance + walk time, camera pans stay -> landmark (.v71pan), drone flies route. Real photo clip D for every place (WQ search terms -> MediaWiki generator=search pageimages 1280px, cached localStorage yatra_wph) and for stays (photo of nearest landmark + distance), Ken Burns .v71kb. Films now up to 4 clips; slide dwell 24.4 s.
 DONE v70 (30 Nov): watermark choice never applied (all phones): the Aadhaar page cache key aaSig read window.IDC, but IDC is a const (not on window), so the key had no watermark and the first page was reused; now reads IDC directly. Also iPhone canvas memory cap: canvas memory cap; large off-page canvases are emptied after toDataURL/toBlob (HTMLCanvasElement patch in v70js); aaShow shows the drawing error instead of failing silently; wmSet toasts the choice.
 DONE v69 (30 Nov): Vivekananda entry-pass pop-up #vrmp (shows from 30 Nov) had z-index 10050 and sat over the Aadhaar page #aav (9500) and the viewer, so their buttons did not respond: now z-index 9400 (under every overlay). Viewer gets a second floating ✕ Close at the bottom (.vwx2).
 DONE v68 (28 Nov): unsent expense/payment changes (PEND) never expire: the phone keeps them and re-sends after every pull until the server has the same entry (live check 28 Nov: server held only 1 expense, e1795836692552 Rs150 Stay extra h+s, shown correctly in statement, report, PDF/Excel; the others had been overwritten before v66).
@@ -7687,7 +7688,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v70-20261130';
+const BUILD='v71-20261130';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8433,7 +8434,7 @@ function stayModel(city){const sea=/Kovalam|Kanyakumari|Rameswaram/.test(city),h
  it.push([12,walker(4,12+(sea?6:0),'#e11d2e',1,0)+walker(12,10+(sea?6:0),'#2a7acc',0,2)]);
  return {o:sea?{sea:1,land:[[-8,6,36,22,'#c9c0a8']]}:{ground:'#b0a68c'},it}}
 /* drone clip */
-function droneClip(key,h,n,ph,p,o){PHs=ph;const f=key=='hotel'?()=>stayModel(o.city||''):DM[key];if(!f)return '';const d=f();d.o=d.o||{};
+function droneClip(key,h,n,ph,p,o){PHs=ph;if(key=='hotel'){try{const gc=geoClip(o&&o.city,h,n,ph,p);if(gc)return gc}catch(e){}}const f=key=='hotel'?()=>stayModel(o.city||''):DM[key];if(!f)return '';const d=f();d.o=d.o||{};
  const it=(d.it||[]).map(i=>[i[0],typeof i[1]=='string'?i[1]:(i[1]&&i[1].s)||'']);
  const night=ph=='night';
  return `${horizon(n,p,d.o)}<g class="v60cam">${model(n,p,d.o,it)}</g>${drone(n,night)}<g class="v60hud"><rect x="338" y="40" width="50" height="13" rx="3" fill="#000" opacity=".35"/><circle class="v60led" cx="346" cy="46.5" r="2.2" fill="#ff3b3b"/><text x="352" y="49.5" font-size="7" fill="#fff" font-family="system-ui" font-weight="700">AERIAL</text></g>`}
@@ -8538,7 +8539,67 @@ Object.keys(SC7S).concat(Object.keys(DM)).filter((k,i,a)=>a.indexOf(k)==i&&!SKIP
  SC7S[k]=function(h,n,ph,p,o){o=o||{};PHs=ph;let A;try{A=g.call(this,h,n,ph,p,o)}catch(e){A=SC7S.padmanabha?{b:'',g:''}:{b:'',g:''}}
   if(!FILM(k)||o.still)return A;let B='',C='';try{B=droneClip(k,h,n*10+2,ph,p,o)}catch(e){B=''}
   try{C=k=='hotel'?'':kindOf(k)=='shore'?shoreClip(k,h,n*10+3,ph,p):kindOf(k)=='boat'?boatClip(k,h,n*10+3,ph,p):kindOf(k)=='street'?streetClip(k,h,n*10+3,ph,p):hallClip(k,h,n*10+3,ph,p)}catch(e){C=''}
-  const two=!C;return{b:`<g class="v60sh v60A${two?' v60two':''}">${A.b}${A.g||''}</g>${B?`<g class="v60sh v60B${two?' v60two':''}">${B}</g>`:''}${C?`<g class="v60sh v60C">${C}</g>`:''}`,g:''}}});
+  let Dd='';try{Dd=photoClip(k,o)}catch(e){}const two=!C&&!Dd;return{b:`<g class="v60sh v60A${two?' v60two':''}">${A.b}${A.g||''}</g>${B?`<g class="v60sh v60B${two?' v60two':''}">${B}</g>`:''}${C?`<g class="v60sh v60C">${C}</g>`:''}${Dd?`<g class="v60sh v60D">${Dd}</g>`:''}`,g:''}}});
+/* ===== v71 (30 Nov): REAL PLACES. (1) Stays: the drone clip puts the stay at its real direction and distance from the nearest place we go
+   to (walking route, distance, time), the camera pans from the stay to that place and the drone flies the route. (2) Real photo clip: each
+   place (and each stay's landmark) gets its real photograph from Wikipedia/Wikimedia Commons with a slow pan and zoom; fetched on the phone
+   once (MediaWiki search with page image) and kept; no photo yet = the clip is skipped. ≈ marks a stay whose exact spot is not listed online. */
+const GEO={
+ 'Thiruvananthapuram':{n:'Sri Udupi Hotel',ll:[8.4823,76.9421],a:0,near:[{n:'Padmanabhaswamy Temple',ll:[8.4828,76.9436],t:'gop',k:'padmanabha'}]},
+ 'Kovalam':{n:'Santa Maria Hostel',ll:[8.3827,76.9781],a:0,sb:250,near:[{n:'Lighthouse Beach',ll:[8.3822,76.9787],t:'beach',k:'kovalam'},{n:'Vizhinjam Lighthouse',ll:[8.3786,76.9789],t:'light'}]},
+ 'Kanyakumari':{n:'Triveni Tourist Home',ll:[8.0818,77.5463],a:0,sb:160,near:[{n:'Vivekananda Rock ferry',ll:[8.0797,77.5527],t:'rock',k:'kanyakumari'},{n:'Kanyakumari Beach',ll:[8.0784,77.5502],t:'beach'}]},
+ 'Madurai':{n:'Birla Vishram Lodge',ll:[9.9170,78.1158],a:1,near:[{n:'Meenakshi Amman Temple',ll:[9.9195,78.1193],t:'gop',k:'meenakshi'}]},
+ 'Tiruchirappalli':{n:'Trichy Jn retiring rooms',ll:[10.7955,78.6856],a:1,near:[{n:'Rockfort',ll:[10.8282,78.6970],t:'rockfort',k:'rockfort'}]},
+ 'Rameswaram':{n:'Sri Radhe Krishna Residency',ll:[9.2862,79.3146],a:1,sb:40,near:[{n:'Ramanathaswamy Temple',ll:[9.2881,79.3174],t:'gop',k:'ramanathaswamy'}]},
+ 'Tirupati':{n:'Srinivasam (TTD)',ll:[13.6283,79.4226],a:1,near:[{n:'Alipiri, way up to Tirumala',ll:[13.6510,79.4067],t:'gop',k:'tirumala'}]},
+ 'Kanchipuram':{n:'Hotel Aalayam (TTDC)',ll:[12.8362,79.7117],a:1,near:[{n:'Kamakshi Amman Temple',ll:[12.8406,79.7032],t:'gop',k:'kanchipuram'}]}};
+const geoOf=city=>{city=String(city||'');for(const k in GEO)if(city.includes(k))return GEO[k];return null};
+const mDist=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const q=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+const fmtM=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(m<9500?1:0)+' km';
+const walk=m=>m<=2500?Math.max(1,Math.round(m/75))+' min walk':Math.round(m/350)+' min drive';
+function landmark(t,x,y){if(t=='gop')return gop(x-1.6,y-1,3.2,1.8,6,['#e3c9a0','#d0a878','#c98a5c'],{figs:1}).s;
+ if(t=='light')return rock(x,y,1.6,1.4,1,'#6a5a4a')+cyl(x,y,1,.55,4.6,'#f6f2ea')+(()=>{let s='';for(let i=0;i<3;i++){const a=P(x,y,1.6+i*1.3);s+=`<path d="M${a[0]-7.4} ${a[1]}a7.4 4.3 0 0 0 14.8 0v-5a7.4 4.3 0 0 1 -14.8 0z" fill="${tone('#d9382a')}"/>`}return s})();
+ if(t=='rock')return rock(x,y,2.4,2,1.2,'#6a5a48')+box(x-1,y-.8,1.2,2,1.6,1.2,'#d98c70')+dome(x,y,2.4,.7,'#c25a3a');
+ if(t=='rockfort')return rock(x,y,3,2.6,4,'#7a5a46')+box(x-.5,y-.5,4,1,1,.8,'#f3e9d0');
+ if(t=='beach'){let s='';for(let i=0;i<4;i++){const a=P(x-1.5+i,y+.4*i,0);s+=`<path d="M${a[0]-5} ${a[1]}q5 -5 10 0z" fill="${tone(['#e8453a','#2a8ad4','#f2b632','#2a8a4a'][i])}"/><path d="M${a[0]} ${a[1]}v3" stroke="#6a4a2a"/>`}return s+walker(x,y+1,'#e11d2e',1,0)}
+ return vim(x-1,y-1,2,'#f6efe2','#d9a62a')}
+function geoClip(city,h,n,ph,p){const g=geoOf(city);if(!g||!g.near||!g.near.length)return '';PHs=ph;const L0=g.near[0],d=mDist(g.ll,L0.ll);
+ const east=(L0.ll[1]-g.ll[1])*111320*Math.cos(g.ll[0]*Math.PI/180),north=(L0.ll[0]-g.ll[0])*110540,mx=Math.max(Math.abs(east),Math.abs(north),1),k=11/mx;
+ const hx=4,hy=12,lx=hx+east*k,ly=hy-north*k;const sea=/beach|rock|light/.test(L0.t)||/Kovalam|Kanyakumari|Rameswaram/.test(city);
+ const it=[];const R=RN(city.length*7+3);
+ for(let i=0;i<16;i++){const x=-6+R()*30,y=-6+R()*30;const near=(ax,ay)=>Math.hypot(x-ax,y-ay)<3.2;const onPath=(()=>{for(let t=0;t<=1;t+=.1){if(Math.hypot(x-(hx+(lx-hx)*t),y-(hy+(ly-hy)*t))<2.2)return 1}return 0})();if(near(hx,hy)||near(lx,ly)||onPath)continue;if(sea&&(x+y)<(lx+ly)-6)continue;it.push([x+y+3,bldI(x,y,2.4,2.4,1+R()*2,['#f2e3c8','#e8dcc4','#f6efe2'][i%3],R()<.4?'hip':'','#a8442c')])}
+ for(let i=0;i<6;i++){const x=-4+R()*28,y=-4+R()*28;if(Math.hypot(x-hx,y-hy)>3&&Math.hypot(x-lx,y-ly)>3)it.push([x+y,palm(x,y,3.4+R(),i%2?1:-1)])}
+ const a=P(hx,hy,0),b=P(lx,ly,0),mid=P((hx+lx)/2,(hy+ly)/2,0);
+ it.push([-9,`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${tone('#8a8478')}" stroke-width="9" stroke-linecap="round" opacity=".8"/><path class="v71rt" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#fff" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round"/>`]);
+ it.push([hx+hy+3,bldI(hx-1.6,hy-1.4,3.4,3,3.4,'#fff6e6','hip','#b71c1c')+(()=>{const q=P(hx,hy,5.6);return `<g class="v60pin"><path d="M${q[0]} ${q[1]}c-8 -10 -8 -19 0 -19s8 9 0 19z" fill="#e53935" stroke="#fff" stroke-width="1.4"/><circle cx="${q[0]}" cy="${q[1]-12}" r="3.4" fill="#fff"/><rect x="${q[0]-48}" y="${q[1]-40}" width="96" height="15" rx="7.5" fill="#e53935"/><text x="${q[0]}" y="${q[1]-29}" font-size="8" text-anchor="middle" fill="#fff" font-weight="800" font-family="system-ui">${escx((g.a?'≈ ':'')+g.n).slice(0,24)}</text></g>`})()]);
+ it.push([lx+ly+3,landmark(L0.t,lx,ly)+(()=>{const q=P(lx,ly,L0.t=='gop'?9:L0.t=='light'?7:4);return `<g><rect x="${q[0]-50}" y="${q[1]-14}" width="100" height="14" rx="7" fill="#0b3d91" opacity=".9"/><text x="${q[0]}" y="${q[1]-4}" font-size="7.6" text-anchor="middle" fill="#fff" font-weight="800" font-family="system-ui">${escx(L0.n).slice(0,26)}</text></g>`})()]);
+ it.push([99,`<g transform="translate(${mid[0]} ${mid[1]-14})"><rect x="-44" y="-10" width="88" height="20" rx="10" fill="#fff" opacity=".95"/><text x="0" y="4" font-size="8.4" text-anchor="middle" fill="#111" font-weight="800" font-family="system-ui">${(g.a?'≈ ':'')+fmtM(d)} · ${walk(d)}</text></g>`]);
+ const o=sea?{sea:1,land:[[-8,-8,36,36,'#c9c0a8']]}:{ground:'#a8a28c'};
+ if(sea){/* sea beyond the landmark, on its side of the stay */o.land=[[-40,-40,110,110,'#c9c0a8']];}
+ const mod=model(n,p,o,it);const seaPoly=sea?(()=>{const b0=(g.sb!=null?g.sb:Math.atan2(lx-hx,-(ly-hy))*180/Math.PI)*Math.PI/180,nx=Math.sin(b0),ny=-Math.cos(b0),dl=Math.max(0,(lx-hx)*nx+(ly-hy)*ny),cx=hx+nx*(dl+2.6),cy=hy+ny*(dl+2.6),px=-ny,py=nx,F=60;const q=[[cx+px*F,cy+py*F],[cx+px*F+nx*F,cy+py*F+ny*F],[cx-px*F+nx*F,cy-py*F+ny*F],[cx-px*F,cy-py*F]].map(([x,y])=>P(x,y,0));return poly(q,tone('#2386b8'))+`<path d="M${P(cx+px*F,cy+py*F,0).join(' ')}L${P(cx-px*F,cy-py*F,0).join(' ')}" stroke="#fff" stroke-width="2" opacity=".7"/>`})():'';
+ const withSea=sea?mod.replace('</g><path d="M-900',seaPoly+'</g><path d="M-900'):mod;
+ const t0=[200-a[0],250-a[1]],t1=[200-b[0],250-b[1]];
+ return `${horizon(n,p,o)}<g class="v71pan" style="--x0:${t0[0].toFixed(0)}px;--y0:${t0[1].toFixed(0)}px;--x1:${t1[0].toFixed(0)}px;--y1:${t1[1].toFixed(0)}px">${withSea}<g class="v71dr" style="--dx:${(b[0]-a[0]).toFixed(0)}px;--dy:${(b[1]-a[1]).toFixed(0)}px"><g transform="translate(${a[0]} ${a[1]-70})">${drone(n,ph=='night')}</g></g></g><g class="v60hud"><rect x="300" y="40" width="88" height="13" rx="3" fill="#000" opacity=".35"/><circle class="v60led" cx="308" cy="46.5" r="2.2" fill="#ff3b3b"/><text x="314" y="49.5" font-size="7" fill="#fff" font-family="system-ui" font-weight="700">AERIAL · STAY</text></g>`}
+window.__geoClip=geoClip;window.__geoOf=geoOf;
+/* ---------- real photographs ---------- */
+const WQ={padmanabha:'Padmanabhaswamy Temple',pazhavangadi:'Pazhavangadi Ganapathy Temple',attukal:'Attukal Bhagavathy Temple',poovar:'Poovar',kovalam:'Kovalam beach',azhimala:'Azhimala Shiva Temple',chenkal:'Maheswaram Sri Sivaparvathi Temple',zoo:'Thiruvananthapuram Zoo',nagercoil:'Nagercoil',
+ kanyakumari:'Vivekananda Rock Memorial',kumariamman:'Kumari Amman Temple',suchindram:'Thanumalayan Temple Suchindram',meenakshi:'Meenakshi Temple',thirupparankundram:'Thiruparankundram Murugan Temple',ramanathaswamy:'Ramanathaswamy Temple',dhanushkodi:'Dhanushkodi',pamban:'Pamban Bridge',
+ rockfort:'Rockfort Tiruchirappalli',srirangam:'Ranganathaswamy Temple, Srirangam',thiruvanaikaval:'Jambukeswarar Temple, Thiruvanaikaval',samayapuram:'Samayapuram Mariamman Temple',tirumala:'Venkateswara Temple, Tirumala',tiruchanoor:'Padmavathi Ammavari Temple',srikalahasti:'Srikalahasteeswara Temple',kapila:'Kapila Theertham',
+ kanchipuram:'Kamakshi Amman Temple',ekambareswarar:'Ekambareswarar Temple',varadharaja:'Varadharaja Perumal Temple, Kanchipuram',kailasanathar:'Kailasanathar Temple, Kanchipuram',shankhumukham:'Shanghumukham Beach'};
+const PH={};try{Object.assign(PH,JSON.parse(localStorage.getItem('yatra_wph')||'{}'))}catch(e){}
+let phBusy=0;async function phFetch(){if(phBusy||!navigator.onLine)return;phBusy=1;try{for(const k in WQ){if(PH[k]!==undefined)continue;
+  try{const u='https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&gsrsearch='+encodeURIComponent(WQ[k])+'&prop=pageimages|info&piprop=thumbnail&pithumbsize=1280&inprop=url';
+   const j=await(await fetch(u)).json();const pg=j&&j.query&&j.query.pages?Object.values(j.query.pages)[0]:null;PH[k]=pg&&pg.thumbnail?{u:pg.thumbnail.source,t:pg.title}:null;try{if(PH[k]){const im=new Image();im.src=PH[k].u}}catch(e){}}catch(e){break}
+  try{localStorage.setItem('yatra_wph',JSON.stringify(PH))}catch(e){}await new Promise(r=>setTimeout(r,250))}}finally{phBusy=0}}
+setTimeout(phFetch,4000);addEventListener('online',()=>setTimeout(phFetch,1500));
+function photoClip(k,o){let key=k;if(k=='hotel'){const g=geoOf(o&&o.city);key=g&&g.near[0].k}const ph=key&&PH[key];if(!ph||!ph.u)return '';
+ const g=k=='hotel'?geoOf(o&&o.city):null,cap=g?`${escx(g.near[0].n)} · ${(g.a?'≈ ':'')+fmtM(mDist(g.ll,g.near[0].ll))} from your stay`:escx(ph.t||'');
+ return `<rect x="-900" y="-500" width="2200" height="1100" fill="#111"/><g class="v71kb"><image href="${escx(ph.u)}" x="-120" y="-180" width="640" height="560" preserveAspectRatio="xMidYMid slice"/></g><g><rect x="10" y="300" width="${Math.min(380,24+cap.length*5.6)}" height="22" rx="11" fill="#000" opacity=".55"/><text x="22" y="315" font-size="10" fill="#fff" font-family="system-ui" font-weight="700">📷 ${cap}</text></g>`}
+window.__photoClip=photoClip;
+const st71=document.createElement('style');st71.textContent=`.v71pan{animation:v71pan 6s ease-in-out infinite;transform:translate(var(--x0),var(--y0))}@keyframes v71pan{0%,8%{transform:translate(var(--x0),var(--y0))}85%,100%{transform:translate(var(--x1),var(--y1))}}
+.v71dr{animation:v71dr 6s ease-in-out infinite}@keyframes v71dr{0%,8%{transform:translate(0,0)}85%,100%{transform:translate(var(--dx),var(--dy))}}.v71dr .v60dr{animation:none}
+.v71rt{animation:v60gg 1.2s linear infinite}
+.v71kb{animation:v71kb 6s ease-in-out infinite alternate;transform-origin:200px 160px}@keyframes v71kb{from{transform:scale(1.02) translate(-10px,4px)}to{transform:scale(1.16) translate(12px,-8px)}}`;document.head.appendChild(st71);
 /* the outdoor night/dusk shade covers the ground and drone clips only, not the lamp-lit close-up */
 {const _sv=sc7Svg;sc7Svg=function(){const r=_sv.apply(this,arguments);if(typeof r!='string'||!r.includes('v60sh v60C'))return r;
  const m=/<rect x="-900" y="-500" width="2200" height="1100" fill="[^"]*" opacity="[^"]*" style="pointer-events:none"\/>/.exec(r);if(!m)return r;
@@ -8550,7 +8611,7 @@ const CLIP=6000;function film(){const h=document.getElementById('hero7');if(!h)r
  requestAnimationFrame(()=>{b.classList.add('v60vis');a.classList.remove('v60vis');if(a.classList.contains('v60A'))a.style.opacity='0';b.style.opacity='';setTimeout(()=>{if(f.i!==j)return;a.classList.remove('v60on');if(a.classList.contains('v60A'))a.classList.add('v60gone');a.style.opacity=''},950)})})}
 setInterval(film,500);
 /* the slide stays up for a whole film */
-window.__v60dwell=18400;
+window.__v60dwell=24400;
 /* ============ station board in the train film ============ */
 function boardSvg(nm,x,y,s){nm=String(nm||'').trim();if(!nm)return '';const en=escx(nm.toUpperCase().replace(/\s+(JN|JUNCTION|CENTRAL|CNTL)\.?$/,' $1').slice(0,20)),key=nm.toLowerCase().split(/[\s(]/)[0],hi=(typeof HIN!='undefined'&&HIN[key])||'';const w=Math.max(70,en.length*6.4+14);
  return `<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="${-w/2+5}" y="-4" width="2.6" height="24" fill="#2a2a2a"/><rect x="${w/2-7.6}" y="-4" width="2.6" height="24" fill="#2a2a2a"/><rect x="${-w/2}" y="${hi?-30:-22}" width="${w}" height="${hi?28:20}" rx="1.5" fill="#f7d417" stroke="#111" stroke-width="1.6"/>${hi?`<text x="0" y="-19" font-size="9" text-anchor="middle" font-weight="700" fill="#111" font-family="'Noto Sans Devanagari',system-ui,sans-serif">${hi}</text>`:''}<text x="0" y="${hi?-6:-8}" font-size="${en.length>13?7:8.6}" text-anchor="middle" font-weight="800" fill="#111" font-family="system-ui,sans-serif" letter-spacing=".4">${en}</text></g>`}
