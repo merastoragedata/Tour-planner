@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v83 (1 Dec): sightseeing cards (Today, Trip by day, flowchart) use real row times via window.sgSpan (sc7Plan spots of that row; cached 3 s) instead of 09:00-17:00. Today NEXT block lists tickets/passes/stays only from the next event on (docs aft), and day groups are ordered by their first time instead of Tickets/Passes/Stay.
 DONE v82 (1 Dec): ticket originals not in Drive: AES-GCM encrypted in docs/enc/<PNR>.bin (public repo, unreadable without key), keys in yatra_kv 'tkkeys' (inserted 1 Dec for 7005921427 and 5005921308); v82js decrypts after login, caches in Cache Storage yatra-enc, adds to drvList so Open original works.
 DONE v81 (1 Dec): Today: a train leaving within 90 min counts as NOW (todayPlan nowL/curE soon()), payBy hidden on Today (payBy0), and the Today weather card starts with 'Today · weather by the hour' (#wx81: now where we are, then each remaining event today at its time/place; Open-Meteo hourly by coords).
 DONE v80 (1 Dec): Nagercoil dropped (pl() always 0 = Zoo plan, nagercoil out of SCH); train scenes show the famous sight nearest the current/just-passed station on every remaining route (22 more LMK: Padmanabhapuram Palace, Mathur aqueduct, Thiruvattar, Nagaraja, Nellaiappar, Andal tower, Nayakkar Mahal, Ramalinga Vilasam, Chettinad mansions, Sittanavasal, Vriddhachalam, Tiruvannamalai, Gingee, Sripuram, Penna, Warangal, Maihar...; new kinds palace/aqueduct/mansion/hillgop/golden/arch; radius 70 km) in the side shot as well as the window.
@@ -974,7 +975,7 @@ const dBody=g=>{const d=dt(g[1]);return d?`<div class="row" style="flex-wrap:now
 function allEv(){const m=me(),ev=[];
 T.forEach((t,i)=>{const mine=px(t[8]).find(x=>x[0]==m);ev.push({k:'Travel',s:D(t[4]),e:D(t[5]),mine:!!mine,tt:`${t[1]} ${TR[t[1]][0]}`,sub:`${t[2]} ${ft(D(t[4]))} → ${t[3]} ${ft(D(t[5]))} ${lateB(t)}`,html:()=>(mine?`<div class="seat">You: ${sT(t,m)}</div>`:'<div class="mut">You are not on this ticket</div>')+`<div>${pn(t[0])}</div><div class="btns"><button onclick="tcard(${i})">Ticket card</button>${orig(t[0])}<button onclick="wimt('${t[1]}',${i})">Live status</button></div>`})});
 Object.entries(stayGroups()).forEach(([k,g])=>ev.push({k:'Stay',s:D(g.f),e:D(g.o),mine:g.r.some(s=>s[5].includes(m)),tt:'Stay · '+g.c,sub:`Check-in ${ft(D(g.f))} · check-out ${fd(D(g.o))} ${ft(D(g.o))}`,html:()=>`<div class="btns"><button onclick="scard('${k}')">Stay card</button></div>`}));
-SG.forEach(g=>{const s=dayOf(g[0]);s.setHours(9);const e=new Date(s);e.setHours(17);ev.push({k:'Sightseeing',s,e,mine:1,tt:g[1],sub:g[3]||'',html:()=>dBody(g)})});
+SG.forEach(g=>{let s=dayOf(g[0]);s.setHours(9);let e=new Date(s);e.setHours(17);try{const w=window.sgSpan&&sgSpan(g);if(w){s=w[0];e=w[1]}}catch(x){}ev.push({k:'Sightseeing',s,e,mine:1,tt:g[1],sub:g[3]||'',html:()=>dBody(g)})});
 PEND.forEach(p=>{const s=D(p[0]);ev.push({k:'To book or decide',s,e:s,mine:0,tt:p[1],sub:p[2],html:()=>''})});
 return ev.sort((a,b)=>a.s-b.s)}
 const evCard=(e,open)=>{const n=new Date(),cur=e.k!='To book or decide'&&e.s<=n&&n<=e.e,bd=!cur&&e.k=='Travel'&&e.s>n&&e.s-n<=90*6e4;return `<details class="ev ${e.mine?'mine':'dim'} ${cur?'cur':''} ${isNext(e)?'nxt':''} ${e.k=='To book or decide'?'pend':''}" ${evOpen(e,open)?'open':''}><summary><span class="tm">${e.k=='To book or decide'?'—':ft(e.s)}</span><b>${e.tt}</b>${cur?'<span class="now">NOW</span>':bd?`<span class="now">${rt2('BOARDING','बोर्डिंग')} · ${Math.max(1,Math.round((e.s-n)/6e4))} min</span>`:isNext(e)?'<span class="nxtb">NEXT</span>':''}</summary><div class="evb">${e.sub?`<div>${e.sub}</div>`:''}${e.html()}</div></details>`};
@@ -1551,7 +1552,7 @@ function flowItems(){const m=me(),ev=[];
 T.forEach((t,i)=>{if(px(t[8]).some(x=>x[0]==m))ev.push({k:'t',i,s:D(t[4]),e:D(t[5])})});
 Object.entries(stayGroups()).forEach(([k,g])=>{if(g.r.some(s=>s[5].includes(m)))ev.push({k:'s',key:k,g,s:D(g.f),e:D(g.o)})});
 PEND.forEach((p,j)=>{if(!/^Atul/.test(p[1])||'tm'.includes(m)){const s=D(p[0]);ev.push({k:'p',j,p,s,e:s})}});
-SG.forEach((g,j)=>{const d=dayOf(g[0]);ev.push({k:'v',j,g,s:new Date(+d+324e5),e:new Date(+d+684e5)})});
+SG.forEach((g,j)=>{const d=dayOf(g[0]);let w=null;try{w=window.sgSpan&&sgSpan(g)}catch(x){}ev.push({k:'v',j,g,s:w?w[0]:new Date(+d+324e5),e:w?w[1]:new Date(+d+684e5)})});
 return ev.sort((a,b)=>a.s-b.s)}
 function flowSVG(){calcNext();FLI=flowItems();const W=360,G=36,x0=14,w=W-28;let y=12,s='';if(!FLI.length)return '<p class="mut">No bookings for this person yet.</p>';
 FLI.forEach((e,idx)=>{const tr=e.k=='t',st=e.k=='s',pd=e.k=='p',vs=e.k=='v',c=tr?'#1d6fb8':st?'#7b3fc4':vs?'#2e8b57':'#d98b00',H=tr?98:st?82:72,ph=pd?'later':phaseOf(e.s,e.e);
@@ -2129,7 +2130,7 @@ const _openPend7=openPend;openPend=function(j){applyChoices();_openPend7(j);cons
  card.insertAdjacentHTML('afterend',ctl);const b=$('#sh .phb');if(b&&c!=null){b.textContent='DECIDED';b.style.background='#2a7d45'}};
 // --- v57 (25 Nov): day plans for 30 Nov and 1 Dec; 1 Dec has two plans, chosen by the admin in To decide item 1 (Trivandrum -> Kanyakumari) ---
 (function(){
- const OP=['Zoo plan · Kovalam → Azhimala → Chenkal → Zoo · Parasuram 16649 Trivandrum Central 18:50 → Kanyakumari 21:20 (direct, no change at Nagercoil) · dinner at Trivandrum or the Cape',
+ const OP=['Zoo plan · Kovalam → Azhimala → Chenkal → Zoo · Parasuram 16649 Trivandrum Central 18:37 → Kanyakumari 21:30 (booked) · dinner at Trivandrum or the Cape',
   'Chenkal plan · no zoo · Anantapuri 20636 from Neyyattinkara 16:28 (or Parassala 16:41) → Nagercoil Town 17:18 · dinner in Nagercoil · Parasuram 16649 Nagercoil Town 20:08 → Kanyakumari 21:20'];
  OPT0[1]=OP.slice();
  PEND[1][1]=PEND0[1][1]='Trivandrum → Kanyakumari (1 Dec plan)';
@@ -2148,7 +2149,7 @@ const _openPend7=openPend;openPend=function(j){applyChoices();_openPend7(j);cons
  SG.push(dyn(['1201','','',''],{
   1:()=>['Thiruvananthapuram Zoo and Napier Museum','Dinner in Nagercoil, then Kanyakumari','Zoo plan or Chenkal plan · admin to choose'][pl()<0?2:pl()],
   2:()=>pl()===1?'beach':'temple',
-  3:()=>['Lunch 12:30 · zoo 13:15–16:30 (open on Tuesdays) · dinner near Trivandrum Central or at the Cape · 16649 at 18:50 → Kanyakumari 21:20',
+  3:()=>['Lunch 12:30 · zoo 13:15–16:30 (open on Tuesdays) · dinner near Trivandrum Central or at the Cape · 16649 at 18:37 → Kanyakumari 21:30 (booked, C2)',
    'Train 20636 from Neyyattinkara 16:28 or Parassala 16:41 (both near Chenkal, 1-minute halt) → Nagercoil Town 17:18 · dinner in Nagercoil · 16649 Nagercoil Town 20:08 → Kanyakumari 21:20',
    'Trip → To decide → Trivandrum → Kanyakumari'][pl()<0?2:pl()]}));
  const _ac=applyChoices;
@@ -4175,14 +4176,15 @@ function todayPlan(list,head,all,n){calcNext();
  const nextBody=nxL.length?nxL.map(e=>evCard(e,true)).join(''):none(rt2('Nothing more planned.','आगे कुछ तय नहीं।'));
  const dcd=(ic,t,c,b)=>c?`<details class="cpd tdd"><summary><span>${ic}</span><b>${t}</b><small>${c}</small></summary><div class="tddb">${b}</div></details>`:'';
  const dayR=ref=>{const a=new Date(ref);a.setHours(0,0,0,0);return [+a,+a+864e5-1]};
- const docs=(u,ref,evs)=>{const [lo,hi]=dayR(ref),ov=(a,b)=>+a<=hi&&+b>=lo,shown=e=>evs.some(x=>x.k==e.k&&+x.s==+e.s&&x.tt==e.tt),ts=T.filter(t=>px(t[8]).some(x=>x[0]==u)&&ov(D(t[4]),D(t[5]))&&!shown({k:'Travel',s:D(t[4]),tt:`${t[1]} ${TR[t[1]][0]}`})).sort((a,b)=>D(a[4])-D(b[4])),ps=(typeof DP!='undefined'?DP:[]).filter(p=>p.u==u&&ov(new Date(DPK[p.k].d),new Date(DPK[p.k].d))),sg=Object.entries(stayGroups()).filter(([k,g])=>g.r.some(s=>s[5].includes(u))&&ov(D(g.f),D(g.o))&&!shown({k:'Stay',s:D(g.f),tt:'Stay · '+g.c}));
+ const docs=(u,ref,evs,aft)=>{const [lo,hi]=dayR(ref),ov=(a,b)=>aft?(+a>=+ref&&+a<=hi):(+a<=hi&&+b>=lo),/* v83: in NEXT only what comes from the next event on */shown=e=>evs.some(x=>x.k==e.k&&+x.s==+e.s&&x.tt==e.tt),ts=T.filter(t=>px(t[8]).some(x=>x[0]==u)&&ov(D(t[4]),D(t[5]))&&!shown({k:'Travel',s:D(t[4]),tt:`${t[1]} ${TR[t[1]][0]}`})).sort((a,b)=>D(a[4])-D(b[4])),ps=(typeof DP!='undefined'?DP:[]).filter(p=>p.u==u&&ov(new Date(DPK[p.k].d),new Date(DPK[p.k].d))),sg=Object.entries(stayGroups()).filter(([k,g])=>g.r.some(s=>s[5].includes(u))&&ov(D(g.f),D(g.o))&&!shown({k:'Stay',s:D(g.f),tt:'Stay · '+g.c}));
   const tb=ts.map(t=>`<div class="tdr"><b>${t[1]} ${escx(TR[t[1]][0])}</b><small>${t[2]} ${fd(D(t[4]))} ${ft(D(t[4]))} → ${t[3]} ${ft(D(t[5]))}</small><span class="seat">${sT(t,u)}</span><div>${pn(t[0])}</div><div class="btns"><button onclick="tcard(${T.indexOf(t)})">${rt2('Ticket card','टिकट कार्ड')}</button>${orig(t[0])}</div></div>`).join('');
   const pb=ps.map(p=>window.dpCard2?window.dpCard2(p):'').join('');
   const sb=sg.map(([k,g])=>`<div class="tdr"><b>${escx(g.c)}</b><small>${rt2('In','आगमन')} ${fd(D(g.f))} ${ft(D(g.f))} · ${rt2('out','प्रस्थान')} ${fd(D(g.o))} ${ft(D(g.o))}</small><span class="seat">${g.r.filter(s=>s[5].includes(u)).map(s=>escx(s[0])).join('; ')}</span><div class="btns"><button onclick="scard('${k}')">${rt2('Stay card','स्टे कार्ड')}</button></div></div>`).join('');
-  return dcd('🚆',rt2('Tickets','टिकट'),ts.length,tb)+dcd('🎫',rt2('Passes','पास'),ps.length,pb)+dcd('🛏',rt2('Stay','ठहराव'),sg.length,sb)};
- const docBlock=(ref,evs,gs)=>{if(!ref)return '';const mine=docs(me(),ref,evs);return mine};
+  const G=[[ts.length?+D(ts[0][4]):9e15,dcd('🚆',rt2('Tickets','टिकट'),ts.length,tb)],[ps.length?+new Date(DPK[ps[0].k].d):9e15,dcd('🎫',rt2('Passes','पास'),ps.length,pb)],[sg.length?Math.min(...sg.map(([k,g])=>+D(g.f))):9e15,dcd('🛏',rt2('Stay','ठहराव'),sg.length,sb)]];
+  return G.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')};
+ const docBlock=(ref,evs,gs,aft)=>{if(!ref)return '';const mine=docs(me(),ref,evs,aft);return mine};
  const oth_=(ref,gs)=>{const r=oth.map(u=>{const d=docs(u,ref,[].concat(...gs.filter(g=>g.u.includes(u)).map(g=>[g.e])));return d?`<details class="cpd tdd"><summary><span>👤</span><b>${nm(u)}</b></summary><div class="tddb">${d}</div></details>`:''}).join('');return r?`<details class="cpd tdd"><summary><span>👥</span><b>${rt2('Others’ tickets, passes & stay','दूसरों के टिकट, पास और ठहराव')}</b></summary><div class="tddb">${r}</div></details>`:''};
- return strip(covr(rt2('Now','अभी')+' · '+fmtD(n),nowBody+docBlock(n,nowL,gOf(curE))+og(gOf(curE),true)))+strip(covr(rt2('Next','अगला')+(nxL[0]?' · '+fmtD(nxL[0].s):''),nextBody+(nxL[0]?docBlock(nxL[0].s,nxL,gOf(nextE)):'')+og(gOf(nextE),false)))}
+ return strip(covr(rt2('Now','अभी')+' · '+fmtD(n),nowBody+docBlock(n,nowL,gOf(curE))+og(gOf(curE),true)))+strip(covr(rt2('Next','अगला')+(nxL[0]?' · '+fmtD(nxL[0].s):''),nextBody+(nxL[0]?docBlock(nxL[0].s,nxL,gOf(nextE),true):'')+og(gOf(nextE),false)))}
 
 /* --- Map: where-is-my-train first, Now/Next, map at the bottom, station ETAs --- */
 
@@ -7701,7 +7703,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v82-20261201';
+const BUILD='v83-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8848,6 +8850,9 @@ const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
 const _p=sc7Plan;sc7Plan=function(){const st=_p.apply(this,arguments);try{const S=SCH();st.forEach(x=>{if(x.kind!='spot')return;const t=S[md(x.s)];const w=t&&t[x.key];if(!w)return;x.s=at(x.s,w[0]);x.e=at(x.s,w[1]);x.h=(w[0]+w[1])/2});st.sort((a,b)=>a.s-b.s||(a.kind=='train'?-1:1))}catch(e){}return st};
 window.journeyPlan=function(){return sc7Plan()};
+/* real start/end of a sightseeing row (first place start .. last place end), used by Today, Trip by day and the flowchart */
+let PC=null,PCt=0;const planC=()=>{if(!PC||Date.now()-PCt>3000){PC=sc7Plan();PCt=Date.now()}return PC};
+window.sgSpan=g=>{const d=dayOf(g[0]).toDateString(),L=planC().filter(x=>x.kind=='spot'&&x.s.toDateString()==d&&(x.note||'')==(g[3]||''));if(!L.length)return null;return [new Date(Math.min(...L.map(x=>+x.s))),new Date(Math.max(...L.map(x=>+x.e)))]};
 })();
 </script>
 <script id="v74js">
