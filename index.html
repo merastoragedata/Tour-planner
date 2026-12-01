@@ -7703,7 +7703,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v83-20261201';
+const BUILD='v84-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8977,7 +8977,7 @@ async function fill(){const box=document.getElementById('wx81');if(!box)return;c
   if(j){if(x.now&&j.current){tC=Math.round(j.current.temperature_2m);ic=(WT8(j.current.weather_code)||[''])[0]}const iso=x.t.getFullYear()+'-'+String(x.t.getMonth()+1).padStart(2,'0')+'-'+String(x.t.getDate()).padStart(2,'0')+'T'+String(x.t.getHours()).padStart(2,'0')+':00';const i=j.hourly?j.hourly.time.indexOf(iso):-1;if(i>=0){if(!x.now){tC=Math.round(j.hourly.temperature_2m[i]);ic=(WT8(j.hourly.weather_code[i])||[''])[0]}pr=j.hourly.precipitation_probability[i]}}
   return `<div class="w81c ${x.now?'now':''}"><small>${x.now?(hi()?'अभी':'NOW'):hm(x.t)}${x.tag?' · '+x.tag:''}</small><span class="w81i">${ic}</span><b>${tC}°</b>${pr!==''&&pr!=null?`<em>💧${pr}%</em>`:''}<span class="w81n">${escx(String(x.n)).slice(0,26)}</span></div>`}));
  const b=document.getElementById('wx81');if(b)b.innerHTML=`<div class="w81h">🕐 ${hi()?'आज · समय के हिसाब से मौसम':'Today · weather by the hour'}</div><div class="w81r">${cells.join('')}</div>`}
-const _wx=wx;wx=async function(){const r=await _wx.apply(this,arguments);try{const el=document.getElementById('wx');if(el&&!document.getElementById('wx81')){const d=document.createElement('div');d.id='wx81';el.prepend(d);fill()}}catch(e){}return r};
+const _wx=wx;wx=async function(){const r=await _wx.apply(this,arguments);try{const el=document.getElementById('wx');if(window.__wx81On&&el&&!document.getElementById('wx81')){/* v84: hourly row removed from Today (owner) */const d=document.createElement('div');d.id='wx81';el.prepend(d);fill()}}catch(e){}return r};
 const st=document.createElement('style');st.textContent=`#wx81{margin-bottom:10px}.w81h{font-weight:800;margin:0 0 6px}.w81r{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.w81c{flex:0 0 auto;min-width:92px;border-radius:14px;padding:8px 10px;background:#ffffff1f;border:1px solid #ffffff33;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.w81c.now{background:#fff;color:#0b3d91;border-color:#fff}.w81c small{font-weight:800;font-size:.7rem;opacity:.85}.w81i{font-size:1.4rem;line-height:1.2}.w81c b{font-size:1.1rem}.w81c em{font-style:normal;font-size:.75rem;opacity:.85}.w81n{font-size:.72rem;opacity:.85;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st);
 })();
 </script>
