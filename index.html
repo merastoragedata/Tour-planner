@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v74 (1 Dec): Maps & Trains has three sections (v74js, built after render): 🛏 Stay (now + next stay: room, planned in/out, nearest landmark distance, Directions, On the map, Call; all stays), 🚆 Trains (train picker + timetable moved in), 🛕 Roaming (the day's places with times, now/done, distance from the stay, Directions, On the map; old 'Stays and places' inside). Active section from sc7Act first and open, others collapsed; opening one closes the others and moves the street map (window.__SM.map fitBounds/flyTo; trains -> m7FitState). window.__SM and window.__XY60 exposed.
 DONE v73 (1 Dec): sc7Plan wrapper sets real visit times for 30 Nov and 1 Dec spots (1 Dec by ST.choice[1]: Zoo or Chenkal plan), so the live hero shows the place you are at.
 DONE v72 (30 Nov): train window shows the nearest famous place: LMK landmark list (coords + silhouette kind) along all routes; station name -> code (TT) -> XYC coords -> nearest landmark within 60 km drawn behind the window hills (.v72lm drift) with an 'Outside: …' caption.
 DONE v71 (30 Nov): REAL PLACES (code inside v60js): GEO table of stays (coords; a:1 = approximate, not listed online: Madurai Birla, Trichy, Rameswaram, Tirupati, Kanchipuram) with nearest itinerary landmark; geoClip = stay drone clip placing stay at true bearing/distance (scaled), walking route, distance + walk time, camera pans stay -> landmark (.v71pan), drone flies route. Real photo clip D for every place (WQ search terms -> MediaWiki generator=search pageimages 1280px, cached localStorage yatra_wph) and for stays (photo of nearest landmark + distance), Ken Burns .v71kb. Films now up to 4 clips; slide dwell 24.4 s.
@@ -6489,7 +6490,7 @@ phrasesView=function(){let place='';try{const h=_pvOld.apply(this,arguments);con
 phBig=function(i){const x=PHD[PH.l][i],dv=phDev(x[3],PH.l);phSay(i);show(`<div class="p4big"><div class="p4bn" lang="${PH.l}">${E(x[3])}</div><div class="p4br">${E(hiM()?dv:phLat(dv))}</div><div class="p4bs">${E(hiM()?x[1]:x[2])}</div><button type="button" class="p4play" onclick="phSay(${i})">🔊 ${tt('Play again','फिर सुनाएँ')}</button><button type="button" onclick="phTr('${E(x[1]).replace(/'/g,'')}')">🌐 Google Translate</button></div>`)};window.phBig=phBig;
 
 /* ---------------- Maps & Trains: street map engine ---------------- */
-const SM={map:null,el:null,ok:0,fail:0,mk:{},t:0};
+const SM={map:null,el:null,ok:0,fail:0,mk:{},t:0};window.__SM=SM;
 const slow=()=>{const c=navigator.connection;return !!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))};
 const ENG=()=>{try{return localStorage.getItem('yatra_meng')||'auto'}catch(e){return 'auto'}};
 const street=()=>{const e=ENG();if(SM.fail)return false;if(e=='offline')return false;if(e=='street')return true;return navigator.onLine&&!slow()};
@@ -7690,7 +7691,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v73-20261201';
+const BUILD='v74-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8709,11 +8710,11 @@ html.lowend .v60rt{animation:none}`;document.head.appendChild(st);
    lists them in the place dropdown (group "Every stop") and shows a "Weather at every stop" list in itinerary order: that day's forecast
    at that exact place (one Open-Meteo request for all stops, kept 30 min on the phone; dates beyond the 16-day forecast say so). */
 (function(){
-const XY60={padmanabha:[8.4828,76.9436],pazhavangadi:[8.4831,76.9456],attukal:[8.4706,76.9466],shankhumukham:[8.4790,76.9120],kovalam:[8.3988,76.9785],poovar:[8.3176,77.0700],azhimala:[8.3567,77.0189],chenkal:[8.3718,77.1260],zoo:[8.5087,76.9555],nagercoil:[8.1833,77.4119],
+const XY60={padmanabha:[8.4828,76.9436],pazhavangadi:[8.4831,76.9456],attukal:[8.4706,76.9466],shankhumukham:[8.4790,76.9120],kovalam:[8.3822,76.9787],poovar:[8.3176,77.0700],azhimala:[8.3567,77.0189],chenkal:[8.3718,77.1260],zoo:[8.5087,76.9555],nagercoil:[8.1833,77.4119],
  kanyakumari:[8.0780,77.5550],kumariamman:[8.0783,77.5500],suchindram:[8.1546,77.4670],meenakshi:[9.9195,78.1193],thirupparankundram:[9.8806,78.0717],ramanathaswamy:[9.2881,79.3174],dhanushkodi:[9.1520,79.4440],pamban:[9.2830,79.2010],
  srirangam:[10.8625,78.6896],rockfort:[10.8282,78.6970],thiruvanaikaval:[10.8533,78.7056],samayapuram:[10.9230,78.7400],tirumala:[13.6833,79.3474],tiruchanoor:[13.6070,79.4500],srikalahasti:[13.7499,79.6982],kapila:[13.6514,79.4185],
  kanchipuram:[12.8406,79.7032],ekambareswarar:[12.8476,79.6994],varadharaja:[12.8191,79.7240],kailasanathar:[12.8429,79.6900]};
-const nm=k=>(SC7M[k]||[k])[0],E=escx,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+window.__XY60=XY60;const nm=k=>(SC7M[k]||[k])[0],E=escx,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 Object.keys(XY60).forEach(k=>{if(SC7M[k])WXC[nm(k)]=XY60[k]});
 function stops(){let pl=[];try{pl=sc7Plan()}catch(e){}const seen={},out=[];pl.forEach(x=>{if(x.kind!='spot'||!XY60[x.key])return;const d=new Date(x.s);d.setHours(0,0,0,0);const id=x.key+'|'+(+d);if(seen[id])return;seen[id]=1;out.push({k:x.key,n:nm(x.key),d,t:x.s})});return out.sort((a,b)=>a.t-b.t)}
 const W60={t:0,j:null,busy:0};
@@ -8826,6 +8827,60 @@ const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
 const _p=sc7Plan;sc7Plan=function(){const st=_p.apply(this,arguments);try{const S=SCH();st.forEach(x=>{if(x.kind!='spot')return;const t=S[md(x.s)];const w=t&&t[x.key];if(!w)return;x.s=at(x.s,w[0]);x.e=at(x.s,w[1]);x.h=(w[0]+w[1])/2});st.sort((a,b)=>a.s-b.s||(a.kind=='train'?-1:1))}catch(e){}return st};
 window.journeyPlan=function(){return sc7Plan()};
+})();
+</script>
+<script id="v74js">
+/* v74 (1 Dec): MAPS & TRAINS IN THREE SECTIONS: 🛏 Stay, 🚆 Trains, 🛕 Roaming. The section that is active now (from the itinerary:
+   at the stay, on/near a train, or sightseeing) is first and open; the others are collapsed under it. Opening a section closes the others
+   and moves the map below to it (stay -> the stay and its landmark, roaming -> that day's places, trains -> the train's state view). */
+(function(){
+const E=escx,T2=(a,b)=>ST.lang=='hi'?b:a;
+const hm=d=>d.toTimeString().slice(0,5),dm=d=>d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+const dir=(la,lo)=>`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;
+function stays(){const m=me(),g={};S.filter(s=>s[5].includes(m)).forEach(s=>{const k=s[1]+s[2].slice(0,4);(g[k]=g[k]||{city:s[1],i:D(s[2]),o:D(s[3]),r:[]}).r.push(s)});return Object.values(g).sort((a,b)=>a.i-b.i)}
+function stayLL(c){const g=window.__geoOf&&__geoOf(c);if(g)return {ll:g.ll,g};const k=Object.keys(XY).find(x=>String(c).includes(x));return k?{ll:XY[k],g:null}:null}
+function active(){try{const a=sc7Act(new Date());if(a.mode!='live')return a.mode=='post'?'stay':'train';const k=a.kind;return k=='train'||k=='station'?'train':k=='stay'?'stay':'roam'}catch(e){return 'train'}}
+function stayHtml(){const L=stays(),n=new Date();if(!L.length)return `<p class="mut">${T2('No stays for you','आपके लिए कोई ठहराव नहीं')}</p>`;
+ let ci=L.findIndex(x=>x.i<=n&&n<x.o);const nx=L.findIndex(x=>x.i>n);const cur=ci>=0?L[ci]:null,next=nx>=0?L[nx]:null;
+ const card=(x,lab)=>{const p=stayLL(x.city),g=p&&p.g,ln=g&&g.near&&g.near[0],ph=(typeof STC!='undefined'&&Object.keys(STC).find(k=>x.city.includes(k)))?STC[Object.keys(STC).find(k=>x.city.includes(k))]:null;
+  const d=ln?Math.round(mD(p.ll,ln.ll)):0;
+  return `<div class="v74c"><small>${lab}</small><b>${E(x.r[0][0].split(' · ').pop())}</b><span>${E(x.city)}${g&&g.a?' · ≈ location':''}</span>
+   <div class="v74t">🛏 ${T2('In','चेक-इन')} ${dm(x.i)} ${hm(x.i)} → ${T2('out','चेक-आउट')} ${dm(x.o)} ${hm(x.o)}</div>${ln?`<div class="v74t">📍 ${E(ln.n)} · ${d<950?d+' m':(d/1000).toFixed(1)+' km'} · ${d<=2500?Math.max(1,Math.round(d/75))+' min walk':Math.round(d/350)+' min drive'}</div>`:''}
+   ${x.r.map(s=>`<div class="v74n">${E(s[0])}${s[6]?' · '+E(String(s[6]).split(' · Planned')[0]).slice(0,80):''}</div>`).join('')}
+   <div class="v74b">${p?`<a class="btn" href="${dir(p.ll[0],p.ll[1])}" target="_blank" rel="noopener">🧭 ${T2('Directions','रास्ता')}</a><button type="button" onclick="v74Fly(${p.ll[0]},${p.ll[1]},16)">🗺 ${T2('On the map','नक्शे पर')}</button>`:''}${ph?`<a class="btn" href="tel:${ph[1]}">📞 ${T2('Call','कॉल')}</a>`:''}</div></div>`};
+ let h='';if(cur)h+=card(cur,T2('NOW','अभी'));if(next)h+=card(next,T2('NEXT','अगला')+' · '+dm(next.i));
+ const rest=L.filter(x=>x!==cur&&x!==next);if(rest.length)h+=`<details class="v74all"><summary>${T2('All stays','सभी ठहराव')} (${L.length})</summary>${L.map(x=>`<div class="v74r"><b>${dm(x.i)}</b> ${E(x.city)} · ${E(x.r[0][0].split(' · ').pop())}</div>`).join('')}</details>`;return h}
+const mD=(a,b)=>{const R=6371000,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const q=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+function roamDay(){const n=new Date(),pl=(()=>{try{return sc7Plan()}catch(e){return[]}})().filter(x=>x.kind=='spot');const same=d=>d.toDateString();let day=pl.filter(x=>same(x.s)==same(n));if(!day.length){const nx=pl.find(x=>x.s>n);if(nx)day=pl.filter(x=>same(x.s)==same(nx.s))}return day}
+function roamHtml(){const day=roamDay(),XY6=window.__XY60||{},n=new Date();if(!day.length)return `<p class="mut">${T2('No sightseeing planned','कोई भ्रमण नहीं')}</p>`;
+ const st=stays().find(x=>x.i<=n&&n<x.o)||stays().find(x=>x.i>n),sp=st&&stayLL(st.city);
+ return `<div class="v74d">${dm(day[0].s)}${same0(day[0].s)?' · '+T2('today','आज'):''}</div>`+day.map(x=>{const ll=XY6[x.key],nm=(SC7M[x.key]||[x.key])[0],now=x.s<=n&&n<=x.e,done=n>x.e,d=ll&&sp?mD(sp.ll,ll):0;
+  return `<div class="v74c ${now?'on':''} ${done?'done':''}"><small>${hm(x.s)}–${hm(x.e)}${now?' · '+T2('NOW','अभी'):done?' · ✓':''}</small><b>${E(nm)}</b><span>${E((SC7M[x.key]||['','',''])[2]||'')}${d?' · '+(d<950?Math.round(d)+' m':(d/1000).toFixed(1)+' km')+' '+T2('from the stay','ठहराव से'):''}</span>${x.note?`<div class="v74n">${E(x.note).slice(0,140)}</div>`:''}<div class="v74b">${ll?`<a class="btn" href="${dir(ll[0],ll[1])}" target="_blank" rel="noopener">🧭 ${T2('Directions','रास्ता')}</a><button type="button" onclick="v74Fly(${ll[0]},${ll[1]},15)">🗺 ${T2('On the map','नक्शे पर')}</button>`:''}</div></div>`}).join('')}
+const same0=d=>d.toDateString()==new Date().toDateString();
+/* map follows the section */
+window.v74Fly=(la,lo,z)=>{try{const m=window.__SM&&__SM.map;if(m&&m.flyTo){m.flyTo({center:[lo,la],zoom:z||14,speed:1.2});document.querySelector('.lmwrap')&&document.querySelector('.lmwrap').scrollIntoView({behavior:'smooth',block:'center'});return}}catch(e){}try{window.open(`https://www.google.com/maps/search/?api=1&query=${la},${lo}`,'_blank')}catch(e){}};
+function focus(k){const m=window.__SM&&__SM.map;try{if(k=='train'){if(window.m7FitState)m7FitState(true);return}if(!m||!m.fitBounds)return;
+ if(k=='stay'){const n=new Date(),st=stays().find(x=>x.i<=n&&n<x.o)||stays().find(x=>x.i>n),p=st&&stayLL(st.city);if(!p)return;const pts=[p.ll].concat(p.g&&p.g.near?p.g.near.map(x=>x.ll):[]);fit(m,pts,16)}
+ if(k=='roam'){const XY6=window.__XY60||{},pts=roamDay().map(x=>XY6[x.key]).filter(Boolean);if(pts.length)fit(m,pts,14)}}catch(e){}}
+function fit(m,pts,z){if(pts.length==1)return m.flyTo({center:[pts[0][1],pts[0][0]],zoom:z});let a=[1e9,1e9,-1e9,-1e9];pts.forEach(p=>{a=[Math.min(a[0],p[1]),Math.min(a[1],p[0]),Math.max(a[2],p[1]),Math.max(a[3],p[0])]});m.fitBounds([[a[0],a[1]],[a[2],a[3]]],{padding:50,maxZoom:z,duration:900})}
+/* build the sections after every render of the page */
+let userPick=null,lastAct='';
+function build(){if(ST.tab!='map')return;const v=document.getElementById('v');if(!v||v.querySelector('.v74'))return;const pick=v.querySelector('.lmpick'),tt=v.querySelector('details.lmdet'),sp=[...v.querySelectorAll(':scope>details.sec')].find(d=>/Stays and places|ठहराव/.test(d.textContent))||null,h2=v.querySelector('h2.orh');if(!h2||(!pick&&!tt))return;
+ const act=active();if(act!==lastAct){lastAct=act;userPick=null}const open=userPick||act;
+ const mk=(k,icon,title,sub)=>{const d=document.createElement('details');d.className='sec v74';d.dataset.k=k;d.innerHTML=`<summary><span>${icon} ${title}</span>${k==act?`<i class="v74now">${T2('NOW','अभी')}</i>`:''}<small>${sub||''}</small></summary><div class="secb"></div>`;return d};
+ const n=new Date(),cs=stays().find(x=>x.i<=n&&n<x.o)||stays().find(x=>x.i>n),day=roamDay();
+ const S1=mk('stay','🛏',T2('Stay','ठहराव'),cs?E(cs.city):''),S2=mk('train','🚆',T2('Trains','ट्रेनें'),''),S3=mk('roam','🛕',T2('Roaming','भ्रमण'),day.length?day.length+' '+T2('places','जगहें'):'');
+ S1.querySelector('.secb').innerHTML=stayHtml();S3.querySelector('.secb').innerHTML=roamHtml();
+ const b2=S2.querySelector('.secb');if(pick)b2.appendChild(pick);if(tt){b2.appendChild(tt);tt.open=true}
+ if(sp){sp.open=false;S3.querySelector('.secb').appendChild(sp)}
+ const order={stay:S1,train:S2,roam:S3},L=[order[act],...['stay','train','roam'].filter(k=>k!=act).map(k=>order[k])];
+ let at=h2;L.forEach(d=>{at.after(d);at=d;d.open=d.dataset.k==open;d.addEventListener('toggle',()=>{if(!d.open)return;userPick=d.dataset.k;v.querySelectorAll('details.v74').forEach(o=>{if(o!==d)o.open=false});setTimeout(()=>focus(d.dataset.k),250)})});
+ setTimeout(()=>focus(open),900)}
+const _r=render;render=function(){const r=_r.apply(this,arguments);try{build()}catch(e){}return r};
+new MutationObserver(()=>{if(ST.tab=='map'){try{build()}catch(e){}}}).observe(document.getElementById('v')||document.body,{childList:true});
+const st=document.createElement('style');st.textContent=`details.v74>summary{display:flex;align-items:center;gap:8px}details.v74>summary small{margin-left:auto;opacity:.7;font-weight:600}.v74now{font-style:normal;font-size:.7rem;font-weight:800;background:#e53935;color:#fff;border-radius:99px;padding:2px 8px}
+.v74c{border:1px solid #0001;border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--soft,#f6f1e6)}.v74c.on{outline:2px solid #e53935}.v74c.done{opacity:.6}.v74c small{display:block;font-weight:800;opacity:.75;font-size:.72rem}.v74c b{display:block;font-size:1.02rem}.v74c>span{display:block;opacity:.8;font-size:.85rem}
+.v74t{font-size:.86rem;margin-top:4px}.v74n{font-size:.78rem;opacity:.75;margin-top:3px}.v74b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.v74b .btn,.v74b button{padding:6px 12px;border-radius:99px;font-size:.82rem}.v74d{font-weight:800;opacity:.75;margin:4px 0}.v74r{font-size:.85rem;padding:3px 0}.v74all summary{font-weight:700;margin-top:6px}`;document.head.appendChild(st);
 })();
 </script>
 <style id="v59css">
