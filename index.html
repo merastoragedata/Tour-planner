@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v82 (1 Dec): ticket originals not in Drive: AES-GCM encrypted in docs/enc/<PNR>.bin (public repo, unreadable without key), keys in yatra_kv 'tkkeys' (inserted 1 Dec for 7005921427 and 5005921308); v82js decrypts after login, caches in Cache Storage yatra-enc, adds to drvList so Open original works.
 DONE v81 (1 Dec): Today: a train leaving within 90 min counts as NOW (todayPlan nowL/curE soon()), payBy hidden on Today (payBy0), and the Today weather card starts with 'Today · weather by the hour' (#wx81: now where we are, then each remaining event today at its time/place; Open-Meteo hourly by coords).
 DONE v80 (1 Dec): Nagercoil dropped (pl() always 0 = Zoo plan, nagercoil out of SCH); train scenes show the famous sight nearest the current/just-passed station on every remaining route (22 more LMK: Padmanabhapuram Palace, Mathur aqueduct, Thiruvattar, Nagaraja, Nellaiappar, Andal tower, Nayakkar Mahal, Ramalinga Vilasam, Chettinad mansions, Sittanavasal, Vriddhachalam, Tiruvannamalai, Gingee, Sripuram, Penna, Warangal, Maihar...; new kinds palace/aqueduct/mansion/hillgop/golden/arch; radius 70 km) in the side shot as well as the window.
 DONE v79 (1 Dec): stay order follows real arrival/departure again (v58 planner on; owner saw the Kanyakumari stay as NOW and the train to it as NEXT with hotel times) - the hotel's times are shown in the stay note ('Hotel: check-in from …, check-out by …'). (v78 had switched the planner off.) 2 Dec Suchindram moved to 11:30-12:15 (temple closes about 12:30, reopens about 16:30).
@@ -7700,7 +7701,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v81-20261201';
+const BUILD='v82-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8973,6 +8974,29 @@ async function fill(){const box=document.getElementById('wx81');if(!box)return;c
  const b=document.getElementById('wx81');if(b)b.innerHTML=`<div class="w81h">🕐 ${hi()?'आज · समय के हिसाब से मौसम':'Today · weather by the hour'}</div><div class="w81r">${cells.join('')}</div>`}
 const _wx=wx;wx=async function(){const r=await _wx.apply(this,arguments);try{const el=document.getElementById('wx');if(el&&!document.getElementById('wx81')){const d=document.createElement('div');d.id='wx81';el.prepend(d);fill()}}catch(e){}return r};
 const st=document.createElement('style');st.textContent=`#wx81{margin-bottom:10px}.w81h{font-weight:800;margin:0 0 6px}.w81r{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.w81c{flex:0 0 auto;min-width:92px;border-radius:14px;padding:8px 10px;background:#ffffff1f;border:1px solid #ffffff33;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.w81c.now{background:#fff;color:#0b3d91;border-color:#fff}.w81c small{font-weight:800;font-size:.7rem;opacity:.85}.w81i{font-size:1.4rem;line-height:1.2}.w81c b{font-size:1.1rem}.w81c em{font-style:normal;font-size:.75rem;opacity:.85}.w81n{font-size:.72rem;opacity:.85;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st);
+})();
+</script>
+<script id="v82js">
+/* v82 (1 Dec): ENCRYPTED ORIGINALS. Ticket screenshots that are not in Drive live in the public site as AES-GCM encrypted files
+   (docs/enc/<PNR>.bin = 12-byte IV + ciphertext); their keys are in the private shared data (yatra_kv key tkkeys = {PNR: base64 key}).
+   After login each phone reads the keys, downloads and decrypts the files once (kept in Cache Storage yatra-enc for offline) and lists
+   them as the ticket's "Open original". Added: 16649 PNR 7005921427 (ladies) and 5005921308 (gents). */
+(function(){
+const ENC={},CN='yatra-enc';
+const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function one(pnr,k){if(ENC[pnr])return;try{let blob=null;const ck='enc/'+pnr+'.jpg';
+  if(window.caches){try{const c=await caches.open(CN),m=await c.match(ck);if(m)blob=await m.blob()}catch(e){}}
+  if(!blob){const r=await fetch('docs/enc/'+pnr+'.bin',{cache:'no-cache'});if(!r.ok)return;const buf=new Uint8Array(await r.arrayBuffer());
+   const key=await crypto.subtle.importKey('raw',b2u(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+   blob=new Blob([pt],{type:'image/jpeg'});try{if(window.caches){const c=await caches.open(CN);await c.put(ck,new Response(blob,{headers:{'Content-Type':'image/jpeg'}}))}}catch(e){}}
+  ENC[pnr]=URL.createObjectURL(blob)}catch(e){}}
+async function load(){if(typeof SB=='undefined'||!SB.url||!ST||!ST.sess)return;let keys=null;try{const r=await sbf('yatra_kv?select=val&key=eq.tkkeys').then(r=>r.json());keys=r&&r[0]&&r[0].val}catch(e){}
+ if(!keys){try{keys=JSON.parse(localStorage.getItem('yatra_tkkeys')||'null')}catch(e){}}else{try{localStorage.setItem('yatra_tkkeys',JSON.stringify(keys))}catch(e){}}
+ if(!keys)return;const before=Object.keys(ENC).length;await Promise.all(Object.entries(keys).map(([p,k])=>one(p,k)));if(Object.keys(ENC).length!==before){try{render()}catch(e){}}}
+{const _dl=drvList;drvList=function(id){let l=[];try{l=_dl(id)||[]}catch(e){}if(ENC[id]&&!l.some(f=>f.enc))l=l.concat([{l:'Image',path:'tickets/'+id+'.jpg',u:ENC[id],pdf:false,enc:1}]);return l};window.drvList=drvList}
+let n=0;const t=setInterval(()=>{if(++n>60)return clearInterval(t);if(ST&&ST.sess){clearInterval(t);load()}},1500);
+setInterval(()=>{if(ST&&ST.sess)load()},10*60e3);
+window.__encOrig=ENC;
 })();
 </script>
 <style id="v59css">
