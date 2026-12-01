@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v80 (1 Dec): Nagercoil dropped (pl() always 0 = Zoo plan, nagercoil out of SCH); train scenes show the famous sight nearest the current/just-passed station on every remaining route (22 more LMK: Padmanabhapuram Palace, Mathur aqueduct, Thiruvattar, Nagaraja, Nellaiappar, Andal tower, Nayakkar Mahal, Ramalinga Vilasam, Chettinad mansions, Sittanavasal, Vriddhachalam, Tiruvannamalai, Gingee, Sripuram, Penna, Warangal, Maihar...; new kinds palace/aqueduct/mansion/hillgop/golden/arch; radius 70 km) in the side shot as well as the window.
 DONE v79 (1 Dec): stay order follows real arrival/departure again (v58 planner on; owner saw the Kanyakumari stay as NOW and the train to it as NEXT with hotel times) - the hotel's times are shown in the stay note ('Hotel: check-in from …, check-out by …'). (v78 had switched the planner off.) 2 Dec Suchindram moved to 11:30-12:15 (temple closes about 12:30, reopens about 16:30).
 DONE v77 (1 Dec): 2 Dec real visit times in SCH (Cape sunrise + Vivekananda ferry 6-10, Kumari Amman 10:15-11:15, Suchindram 14-15:30) before 12634 at 18:00.
 DONE v76 (1 Dec): tickets 7005921427 (d C2/39 WS, k C2/30 WS, s C2/31, l C2/38) and 5005921308 (u C2/32, a C2/35 WS, h C2/33, t C2/34 WS) on 16649 TVC 18:37 -> CAPE 21:30 CC added to T (fare Rs 1105.40 per 4-person ticket; 5005921308 (gents) paid by Ashish, 7005921427 (ladies) paid by Suresh, in DEFPAID); TR 16649; PEND[1] shows Booked; 1 Dec day plan defaults to the Zoo plan (pl/SCH default 0); seat() formats CC as 'C2 · 39 · Window'; one-time pop-up #ann76 for everyone until 22:30 (localStorage yatra_ann76) and one notifyAll push from Ashish's phone (yatra_ann76_push).
@@ -2136,7 +2137,7 @@ const _openPend7=openPend;openPend=function(j){applyChoices();_openPend7(j);cons
  SG[1]=['1130','Pazhavangadi Ganapathy and Attukal Bhagavathy','temple','Ganapathy 9:30 AM · Attukal before 12:00 (closes about 12:30) · check out of Sri Udupis Inn by 12:00, luggage in the vehicle'];
  SG.push(['1130','Poovar backwaters and Kovalam Lighthouse Beach','beach','Evening by the sea · drive to Kovalam 12:00 (14 km), lunch there, check in 13:30 · leave 14:00 for Poovar (17 km, 40 min) · boat 14:45–16:30 (boats stop at dusk) · back at Kovalam 17:15 for the sunset (about 18:00)']);
  /* 1 Dec: rows read the admin's choice every time they are shown */
- const pl=()=>{try{const c=(ST.choice||{})[1];return c===0||c===1?c:0}catch(e){return 0}};
+ const pl=()=>0;/* v80: Nagercoil dropped, 1 Dec is the Zoo plan */
  const dyn=(r,f)=>{Object.keys(f).forEach(i=>Object.defineProperty(r,i,{enumerable:true,configurable:true,get:f[i]}));return r};
  SG.push(dyn(['1201','Kovalam Beach, Azhimala and Chenkal Maheswaram','temple',''],{3:()=>[
   'Kovalam beach 6:15 · check out by 8:00 · Azhimala 8:30 · Chenkal 9:45 · drive to the city about 11:15',
@@ -2169,7 +2170,7 @@ const _openPend7=openPend;openPend=function(j){applyChoices();_openPend7(j);cons
  const BUF=30;
  const fmt=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
  const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
- const pl=()=>{try{const c=(ST.choice||{})[1];return c===0||c===1?c:0}catch(e){return 0}};
+ const pl=()=>0;/* v80: Nagercoil dropped, 1 Dec is the Zoo plan */
  /* plan-made times that no train decides (day trips by road) */
  const STAYMAN={'SMH-262':()=>({i:'1130 1330',o:pl()===1?'1201 0930':'1201 0800',why:'day plan'})};
  function legs(){const L=[];
@@ -7697,7 +7698,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v79-20261201';
+const BUILD='v80-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8620,10 +8621,15 @@ const LMK=[
  ['Tirumala seven hills',13.6833,79.3474,'hills7'],['Kanchipuram temple towers',12.8476,79.6994,'gop',['#efe2c8','#e4d1ae']],['Vellore Fort',12.9206,79.1286,'fort'],
  ['Kollam backwaters and Chinese nets',8.89,76.59,'nets'],['Varkala cliff',8.733,76.705,'cliff'],['Vembanad backwaters',9.59,76.52,'nets'],['Vadakkunnathan Temple',10.5276,76.2144,'gopk'],['Palakkad gap',10.77,76.65,'hills'],
  ['Shevaroy hills',11.78,78.2,'hills'],['Krishna river and Kanaka Durga hill',16.5157,80.6052,'river'],['Deekshabhoomi stupa',21.128,79.066,'stupa'],['Satpura hills',22.5,77.9,'hills'],
- ['Bhopal Upper Lake',23.25,77.36,'river'],['Marble Rocks, Bhedaghat',23.13,79.80,'marble'],['Lingaraj Temple',20.2382,85.8338,'deul'],['Mahanadi river',20.48,85.88,'river']];
+ ['Bhopal Upper Lake',23.25,77.36,'river'],
+ ['Padmanabhapuram Palace',8.2502,77.3272,'palace'],['Mathur hanging aqueduct',8.3797,77.2522,'aqueduct'],['Thiruvattar Adikesava Temple',8.3333,77.2667,'gopk'],['Nagaraja Temple, Nagercoil',8.1787,77.4152,'gopk'],
+ ['Nellaiappar Temple, Tirunelveli',8.7279,77.6838,'gop',['#d9b98a','#c99f6e']],['Srivilliputhur Andal tower',9.5089,77.6331,'gop',['#e9c882','#d9a36a']],['Thirumalai Nayakkar Mahal',9.9147,78.1239,'palace'],
+ ['Ramalinga Vilasam Palace, Ramanathapuram',9.3639,78.8395,'palace'],['Chettinad mansions, Karaikudi',10.0731,78.7732,'mansion'],['Sittanavasal rock caves',10.4583,78.7256,'hills'],
+ ['Vridhagireeswarar Temple, Vriddhachalam',11.5196,79.3279,'gop',['#e3c9a0','#d0a878']],['Arunachaleswarar Temple and hill, Tiruvannamalai',12.2319,79.0677,'hillgop'],['Gingee Fort',12.2531,79.4171,'fort'],
+ ['Sripuram Golden Temple, Vellore',12.8714,79.0883,'golden'],['Penna river, Nellore',14.4426,79.9865,'river'],['Warangal Fort and Thousand Pillar Temple',17.9573,79.6129,'arch'],['Maihar Sharda Devi hill temple',24.2575,80.7489,'hillgop'],['Marble Rocks, Bhedaghat',23.13,79.80,'marble'],['Lingaraj Temple',20.2382,85.8338,'deul'],['Mahanadi river',20.48,85.88,'river']];
 const kmD=(a,b,c,d)=>mDist([a,b],[c,d])/1000;
 let NM2C=null;const n2c=nm=>{if(!NM2C){NM2C={};try{for(const k in TT)(TT[k].s||[]).forEach(x=>{NM2C[String(x[0]).toLowerCase()]=x[1]})}catch(e){}}const q=String(nm||'').toLowerCase().trim();if(NM2C[q])return NM2C[q];for(const k in NM2C)if(k.startsWith(q)||q.startsWith(k))return NM2C[k];return null};
-function nearLmk(nm){const c=n2c(nm),xy=c&&typeof XYC!='undefined'&&XYC[c];if(!xy)return null;let best=null;for(const l of LMK){const d=kmD(xy[0],xy[1],l[1],l[2]);if(d<60&&(!best||d<best.d))best={l,d}}return best}
+function nearLmk(nm){const c=n2c(nm),xy=c&&typeof XYC!='undefined'&&XYC[c];if(!xy)return null;let best=null;for(const l of LMK){const d=kmD(xy[0],xy[1],l[1],l[2]);if(d<70&&(!best||d<best.d))best={l,d}}return best}
 function lmkSvg(l,ph){const k=l[3],haze=ph=='night'?.55:.82,by=172;let s='';
  if(k=='gop'){s=sc7Gop(200,by,74,8,{cols:l[4]||['#e3c9a0','#d0a878'],bh:12,th:10,tp:.07,rh:9,figs:true}).svg}
  else if(k=='gop4'){s=[[110,56,7],[200,76,9],[290,56,7],[350,44,6]].map(([x,w,n],i)=>sc7Gop(x,by,w,n,{cols:[['#e9a3b8','#f6d365','#8ed1c9','#e07a5f'],['#f6d365','#e07a5f','#8ed1c9'],['#a8d5a2','#e9a3b8','#f6d365'],['#b8a1e3','#f6d365']][i],bh:10,th:9,tp:.07,rh:8,figs:true}).svg).join('')}
@@ -8642,11 +8648,17 @@ function lmkSvg(l,ph){const k=l[3],haze=ph=='night'?.55:.82,by=172;let s='';
  else if(k=='stupa'){s=`<rect x="140" y="${by-14}" width="120" height="14" fill="#e9e4da"/><path d="M150 ${by-14}a50 54 0 0 1 100 0z" fill="#f4f1ea"/><rect x="196" y="${by-80}" width="8" height="14" fill="#e0ac2e"/>`}
  else if(k=='deul'){s=`<path d="M176 ${by}V${by-40}Q180 ${by-110} 200 ${by-120}Q220 ${by-110} 224 ${by-40}V${by}Z" fill="#b8865a"/>${[0,1,2,3,4,5].map(i=>`<path d="M${178+i} ${by-30-i*14}H${222-i}" stroke="#8a5a3a" stroke-width="2"/>`).join('')}<ellipse cx="200" cy="${by-122}" rx="10" ry="4" fill="#8a5a3a"/>`}
  else if(k=='fort'){s=`<rect x="80" y="${by-30}" width="240" height="30" fill="#a89070"/>${[80,160,240,320].map(x=>`<rect x="${x-10}" y="${by-44}" width="20" height="44" fill="#9a8264"/>`).join('')}<rect x="-200" y="${by-4}" width="800" height="8" fill="#4f8fb0" opacity=".7"/>`}
+ else if(k=='palace'){s=`<rect x="100" y="${by-34}" width="200" height="34" fill="#d8c8a8"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${112+i*24}" y="${by-26}" width="10" height="16" fill="#5a3a24"/>`).join('')}<path d="M88 ${by-34}l40 -26h144l40 26z" fill="#7a3a24"/><path d="M160 ${by-60}l40 -22l40 22z" fill="#6a2a1c"/>`}
+ else if(k=='aqueduct'){s=`<rect x="-200" y="${by-6}" width="800" height="10" fill="#3f7a5a"/>${[40,110,180,250,320].map(x=>`<rect x="${x}" y="${by-60}" width="10" height="60" fill="#a89880"/>`).join('')}<rect x="-40" y="${by-66}" width="480" height="8" fill="#9a8a74"/>`}
+ else if(k=='mansion'){s=`<rect x="90" y="${by-46}" width="220" height="46" fill="#e9dfc8"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${104+i*30}" y="${by-40}" width="8" height="40" fill="#fff"/>`).join('')}<path d="M80 ${by-46}h240l-12 -12h-216z" fill="#b8442c"/><rect x="180" y="${by-74}" width="40" height="16" fill="#e9dfc8"/>`}
+ else if(k=='hillgop'){s=`<path d="M40 ${by}Q200 ${by-130} 360 ${by}z" fill="#6a7a5a"/>`+sc7Gop(200,by,60,6,{cols:['#e3c9a0','#d0a878'],bh:10,th:9,tp:.08,rh:8,figs:true}).svg}
+ else if(k=='golden'){s=`<circle cx="200" cy="${by-20}" r="60" fill="#3f7a5a" opacity=".5"/><rect x="170" y="${by-30}" width="60" height="30" fill="#e0ac2e"/><path d="M164 ${by-30}l36 -40l36 40z" fill="#f2c94c"/><ellipse cx="200" cy="${by-72}" rx="4" ry="6" fill="#f2c94c"/>`}
+ else if(k=='arch'){s=`<rect x="-200" y="${by-4}" width="800" height="6" fill="#9a8a6a"/>${[120,250].map(x=>`<rect x="${x}" y="${by-70}" width="12" height="70" fill="#b0a080"/><rect x="${x+28}" y="${by-70}" width="12" height="70" fill="#b0a080"/><rect x="${x-6}" y="${by-80}" width="52" height="12" fill="#a09070"/><path d="M${x-2} ${by-80}l24 -14l24 14z" fill="#a09070"/>`).join('')}`}
  else if(k=='marble'){s=`<path d="M60 ${by}V${by-60}L120 ${by-70}L150 ${by}Z" fill="#eef0f2"/><path d="M250 ${by}L280 ${by-72}L340 ${by-60}V${by}Z" fill="#e4e8ec"/><rect x="150" y="${by-12}" width="100" height="12" fill="#3f7a9a"/>`}
  return `<g opacity="${haze}">${s}</g>`}
 {const _tr2=SC7S.train;SC7S.train=function(h,n,ph,p,o){o=o||{};const r=_tr2.call(this,h,n,ph,p,o);try{const nm=o.name||curStation(o),b=nearLmk(nm);if(!b||!r||!r.b)return r;
  const sv=lmkSvg(b.l,ph),cap=`<g transform="translate(0 48)"><rect x="40" y="64" width="${Math.min(330,70+b.l[0].length*5.6)}" height="18" rx="9" fill="#000" opacity=".5"/><text x="50" y="76.5" font-size="9" fill="#fff" font-family="system-ui" font-weight="700">🪟 Outside: ${escx(b.l[0])}${b.d>=1?' · '+Math.round(b.d)+' km':''}</text></g>`;
- const lay=`<g class="v72lm">${sv}</g>`;let s=r.b;const k=s.indexOf('<g class="v39win">');if(k>0){s=s.slice(0,k+'<g class="v39win">'.length)+lay+s.slice(k+'<g class="v39win">'.length);const c=s.lastIndexOf('<g class="v39cab">');const e=s.lastIndexOf('</g>');if(e>0)s=s.slice(0,e)+cap+s.slice(e)}r.b=s}catch(e){}return r}}
+ const lay=`<g class="v72lm">${sv}</g>`;let s=r.b;{const a='<g class="v39sh v39A">',i=s.indexOf(a);if(i>=0)s=s.slice(0,i+a.length)+`<g transform="translate(0 44)"><g class="v72lm">${sv}</g></g>`+s.slice(i+a.length)}const k=s.indexOf('<g class="v39win">');if(k>0){s=s.slice(0,k+'<g class="v39win">'.length)+lay+s.slice(k+'<g class="v39win">'.length);const c=s.lastIndexOf('<g class="v39cab">');const e=s.lastIndexOf('</g>');if(e>0)s=s.slice(0,e)+cap+s.slice(e)}r.b=s}catch(e){}return r}}
 window.__nearLmk=nearLmk;
 const st72=document.createElement('style');st72.textContent=`.v72lm{animation:v72lm 30s linear infinite}@keyframes v72lm{from{transform:translateX(160px)}to{transform:translateX(-160px)}}.v72wb{animation:fxspin 4s linear infinite}`;document.head.appendChild(st72);
 /* the outdoor night/dusk shade covers the ground and drone clips only, not the lamp-lit close-up */
@@ -8826,9 +8838,9 @@ const _ws=window.wmSet;if(typeof _ws=='function')window.wmSet=function(k){try{to
 /* v73 (1 Dec): the hero follows the real visit times of the day plan (30 Nov, and 1 Dec by the Zoo / Chenkal choice) instead of splitting
    the day evenly between the stops. Other days keep the even split. Hours are [start, end] in local time. */
 (function(){
-const SCH=()=>{let c=0;try{c=(ST.choice||{})[1];c=c===0||c===1?c:0}catch(e){}
+const SCH=()=>{let c=0;
  return {'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
-  '1201':c===1?{kovalam:[7,9.5],azhimala:[10,11],chenkal:[11.25,13],nagercoil:[17.3,20.3],kanyakumari:[21.33,22]}:{kovalam:[6.25,8],azhimala:[8.5,9.5],chenkal:[9.75,11.25],zoo:[13,16.5],nagercoil:[17.3,20]}}};
+  '1201':c===1?{kovalam:[7,9.5],azhimala:[10,11],chenkal:[11.25,13],nagercoil:[17.3,20.3],kanyakumari:[21.33,22]}:{kovalam:[6.25,8],azhimala:[8.5,9.5],chenkal:[9.75,11.25],zoo:[13,16.5]}}};
 const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
 const _p=sc7Plan;sc7Plan=function(){const st=_p.apply(this,arguments);try{const S=SCH();st.forEach(x=>{if(x.kind!='spot')return;const t=S[md(x.s)];const w=t&&t[x.key];if(!w)return;x.s=at(x.s,w[0]);x.e=at(x.s,w[1]);x.h=(w[0]+w[1])/2});st.sort((a,b)=>a.s-b.s||(a.kind=='train'?-1:1))}catch(e){}return st};
