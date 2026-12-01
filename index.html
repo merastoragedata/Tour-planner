@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v78 (1 Dec): stays show the hotel's booked times everywhere (owner: we check in at our convenience) - v58 stay planner off unless window.__stayPlanOn; 2 Dec Suchindram moved to 11:30-12:15 (temple closes about 12:30, reopens about 16:30).
 DONE v77 (1 Dec): 2 Dec real visit times in SCH (Cape sunrise + Vivekananda ferry 6-10, Kumari Amman 10:15-11:15, Suchindram 14-15:30) before 12634 at 18:00.
 DONE v76 (1 Dec): tickets 7005921427 (d C2/39 WS, k C2/30 WS, s C2/31, l C2/38) and 5005921308 (u C2/32, a C2/35 WS, h C2/33, t C2/34 WS) on 16649 TVC 18:37 -> CAPE 21:30 CC added to T (fare Rs 1105.40 per 4-person ticket; 5005921308 (gents) paid by Ashish, 7005921427 (ladies) paid by Suresh, in DEFPAID); TR 16649; PEND[1] shows Booked; 1 Dec day plan defaults to the Zoo plan (pl/SCH default 0); seat() formats CC as 'C2 · 39 · Window'; one-time pop-up #ann76 for everyone until 22:30 (localStorage yatra_ann76) and one notifyAll push from Ashish's phone (yatra_ann76_push).
 DONE v75 (1 Dec): expenses can be edited: ✏️ Edit in the entries list (adder or admin) -> expEdit(id) fills the add form (XF pay/sel/mode/ind, amount, category, note, date) with an Editing banner; addExp wrapper turns the new entry into an update of the same id (keeps who/by2, moves screenshots, edited/editedBy), Cancel restores.
@@ -2180,7 +2181,7 @@ const _openPend7=openPend;openPend=function(j){applyChoices();_openPend7(j);cons
    L.push({f:key(m[1]),t:key(m[2]),dep,arr,ppl:null,lb:'pending'})});
   return L}
  function plan(){let L;try{L=legs()}catch(e){return}
-  S.forEach((s,i)=>{const b=S0[i];s[2]=b[2];s[3]=b[3];s[6]=b[6];
+  S.forEach((s,i)=>{const b=S0[i];s[2]=b[2];s[3]=b[3];s[6]=b[6];if(!window.__stayPlanOn)return;/* v78: owner: stays show the hotel's own times; check-in is at our convenience */
    const man=STAYMAN[s[7]]&&STAYMAN[s[7]]();
    const bi=D(b[2]),bo=D(b[3]),nm=names(b[1]),who=b[5].split(''),inc=l=>!l.ppl||l.ppl.some(p=>who.includes(p));
    let ni=bi,no=bo,whyI='',whyO='';
@@ -7696,7 +7697,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v77b-20261201';
+const BUILD='v78-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8826,7 +8827,7 @@ const _ws=window.wmSet;if(typeof _ws=='function')window.wmSet=function(k){try{to
    the day evenly between the stops. Other days keep the even split. Hours are [start, end] in local time. */
 (function(){
 const SCH=()=>{let c=0;try{c=(ST.choice||{})[1];c=c===0||c===1?c:0}catch(e){}
- return {'1202':{kanyakumari:[6,10],kumariamman:[10.25,11.25],suchindram:[14,15.5]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
+ return {'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
   '1201':c===1?{kovalam:[7,9.5],azhimala:[10,11],chenkal:[11.25,13],nagercoil:[17.3,20.3],kanyakumari:[21.33,22]}:{kovalam:[6.25,8],azhimala:[8.5,9.5],chenkal:[9.75,11.25],zoo:[13,16.5],nagercoil:[17.3,20]}}};
 const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
