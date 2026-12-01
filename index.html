@@ -42,6 +42,7 @@ NOT DONE: Supabase switched on and tested; Hindi; fetching photos from Google Ph
 DONE v57 (25 Nov): 30 Nov plan = Padmanabhaswamy 6:30, Pazhavangadi Ganapathy, Attukal before 12, Udupis check-out 12:00, Kovalam check-in 13:30, Poovar boat, Kovalam sunset (Shankhumukham dropped from SG). 1 Dec = two plans on To decide item 1 (OPT0[1], same ST.choice[1]): 0 Zoo plan (Kovalam out 8:00, Azhimala, Chenkal, zoo, 16649 TVC 18:50 -> CAPE 21:20), 1 Chenkal plan (Kovalam out 9:30, Azhimala, Chenkal, 20636 from Neyyattinkara 16:28 / Parassala 16:41 (checked 25 Nov) -> Nagercoil Town 17:18, dinner, 16649 NJT 20:08 -> CAPE 21:20). SG rows for 1 Dec and the pending time / Kovalam check-out read ST.choice[1] (getters + applyChoices wrapper); Triveni check-in 21:45. Old choice 1 ('By road') now means Chenkal plan. Zoo closed Mondays (30 Nov is Monday).
 DONE v60 (27 Nov): PLACE FILMS (script v60js before v60wx/v59css): every non-train place key plays 3 clips, 6 s each with 0.9 s crossfade (film() player, hidden clips display:none, slide dwell window.__v60dwell 18.4 s read by sc7Tick): A ground scene (SC7S), B isometric drone view (iso kit box/pyr/hip/cyl/dome/gop/vim/tank/palm/rock/hillI; DM[key] models; ground clipped at a horizon line, buildings not; drone .v60dr flies, camera .v60cam drifts, AERIAL tag), C close-up by kind (hallClip temple corridor with lamps/diyas/pilgrim/petals; shoreClip; boatClip for Poovar; streetClip for Nagercoil + zoo). Stays (hotel key) get A + a town drone view with a YOUR STAY pin. New keys with ground scenes GR: pazhavangadi, attukal, poovar, azhimala, chenkal, zoo, nagercoil, kapila, ekambareswarar, varadharaja, kailasanathar (kanchipuram = Kamakshi). SC7SG maps every SG row to its places (Rockfort row adds Srirangam; Tiruchanoor row adds Kapila; Kanchipuram row 4 temples); sc7Plan splits a day between rows in order. Night: outdoor shade only on A/B; fx20 sparkle overlay off for films (cost). Train film: yellow station board (HIN Hindi + English) of the station the train is at or just passed (legProgress cur.n / cur.from; preview = departure station). WEATHER (script v60wx): XY60 coordinates for every place, wxView adds an 'Every stop on the itinerary' optgroup and a 'Weather at every stop' list (one Open-Meteo multi-location request, cached 30 min in localStorage yatra_wx60). Perf (4x slowed CPU, low-end 20 fps step): place films p50 50 ms, train 67 ms; 2x: 22.7 ms avg, none over 50 ms. Greeting says '1 day to the yatra'.
 DONE v67 (28 Nov): pending item 0 (night of 30 Nov) shows Booked · Santa Maria Hostel, Kovalam (kept in PEND so ST.choice indices stay the same).
+DONE v81 (1 Dec): Today: a train leaving within 90 min counts as NOW (todayPlan nowL/curE soon()), payBy hidden on Today (payBy0), and the Today weather card starts with 'Today · weather by the hour' (#wx81: now where we are, then each remaining event today at its time/place; Open-Meteo hourly by coords).
 DONE v80 (1 Dec): Nagercoil dropped (pl() always 0 = Zoo plan, nagercoil out of SCH); train scenes show the famous sight nearest the current/just-passed station on every remaining route (22 more LMK: Padmanabhapuram Palace, Mathur aqueduct, Thiruvattar, Nagaraja, Nellaiappar, Andal tower, Nayakkar Mahal, Ramalinga Vilasam, Chettinad mansions, Sittanavasal, Vriddhachalam, Tiruvannamalai, Gingee, Sripuram, Penna, Warangal, Maihar...; new kinds palace/aqueduct/mansion/hillgop/golden/arch; radius 70 km) in the side shot as well as the window.
 DONE v79 (1 Dec): stay order follows real arrival/departure again (v58 planner on; owner saw the Kanyakumari stay as NOW and the train to it as NEXT with hotel times) - the hotel's times are shown in the stay note ('Hotel: check-in from …, check-out by …'). (v78 had switched the planner off.) 2 Dec Suchindram moved to 11:30-12:15 (temple closes about 12:30, reopens about 16:30).
 DONE v77 (1 Dec): 2 Dec real visit times in SCH (Cape sunrise + Vivekananda ferry 6-10, Kumari Amman 10:15-11:15, Suchindram 14-15:30) before 12634 at 18:00.
@@ -950,7 +951,7 @@ const CK='<svg viewBox="0 0 100 100" class="ck"><circle cx="50" cy="50" r="46" f
 const orn=`<span class="orn">${CK}${NM}${SK}</span>`;
 // original files that exist in the package: pdf = tickets/<id>.pdf, png = tickets/<id>.png, png2 = tickets/<id>-2.png (stays use stays/)
 const FL={'2960090113':['pdf'],'2960088762':['pdf'],'6110315961':['pdf'],'5000185849':['pdf'],'7000185872':['pdf'],'5000310311':['pdf'],'7000336150':['pdf'],'3000338331':['pdf'],'2844718725':['png'],'4558077754':['png'],'4345862055':['png'],'4245860618':['png'],'1000311064':['png','png2'],'3000338219':['png'],'1000336810':['png'],'4346288445':['png'],'4146288690':['png'],'2264030172':['png'],'7000312579':['png'],'4765819105':['png'],'4346288740':['png'],'4558483258':['png'],'4446336186':['png'],'6006367012':['pdf'],'6006367157':['pdf'],'6006367120':['pdf'],'6006386713':['pdf'],'GH25020279147548':['pdf'],'RE0990':['png']};
-const payBy=id=>{const v=ST.paid[id]||DEFPAID[id]||'';if(!isAdm())return `<span class="payro ${v?'':'warn'}">${v=='x'?'Not paid yet':v=='later'?'Marked for later':v=='cancel'?'Cancelled · not to be paid':v?'Paid by '+P[v]:'Payer not set'}</span>`;return `<select class="${v?'':'warn'}" onchange="setPaid('${id}',this.value)" aria-label="Who paid"><option value="">Paid by: not set</option>${'aukshltdv'.split('').map(p=>`<option value="${p}" ${v==p?'selected':''}>Paid by ${P[p]}</option>`).join('')}<option value="x" ${v=='x'?'selected':''}>Not paid yet</option><option value="later" ${v=='later'?'selected':''}>Marked for later</option><option value="cancel" ${v=='cancel'?'selected':''}>Cancelled · not to be paid</option></select>`};
+const payBy=id=>ST.tab=='today'?'':payBy0(id);/* v81: no paid-by on Today */const payBy0=id=>{const v=ST.paid[id]||DEFPAID[id]||'';if(!isAdm())return `<span class="payro ${v?'':'warn'}">${v=='x'?'Not paid yet':v=='later'?'Marked for later':v=='cancel'?'Cancelled · not to be paid':v?'Paid by '+P[v]:'Payer not set'}</span>`;return `<select class="${v?'':'warn'}" onchange="setPaid('${id}',this.value)" aria-label="Who paid"><option value="">Paid by: not set</option>${'aukshltdv'.split('').map(p=>`<option value="${p}" ${v==p?'selected':''}>Paid by ${P[p]}</option>`).join('')}<option value="x" ${v=='x'?'selected':''}>Not paid yet</option><option value="later" ${v=='later'?'selected':''}>Marked for later</option><option value="cancel" ${v=='cancel'?'selected':''}>Cancelled · not to be paid</option></select>`};
 function show(h,act){$('#sh').innerHTML=h+`<div class="btns">${act?`<button class="p" onclick="${act}">Share this image</button>`:''}<button onclick="$('#md').classList.remove('show')">Close</button></div>`;$('#md').classList.add('show')}
 function cardImg(title,lines,name){const W=1080,c=document.createElement('canvas'),x=c.getContext('2d'),acc=getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#8c1c2b',out=[];
 lines.forEach(l=>{const b=l[0]=='*',t=b?l.slice(1):l;x.font=(b?'700 30px':'28px')+' system-ui,sans-serif';let cur='';t.split(' ').forEach(w=>{const n=cur?cur+' '+w:w;if(x.measureText(n).width>W-70&&cur){out.push([cur,b]);cur=w}else cur=n});out.push([cur,b])});
@@ -975,7 +976,7 @@ Object.entries(stayGroups()).forEach(([k,g])=>ev.push({k:'Stay',s:D(g.f),e:D(g.o
 SG.forEach(g=>{const s=dayOf(g[0]);s.setHours(9);const e=new Date(s);e.setHours(17);ev.push({k:'Sightseeing',s,e,mine:1,tt:g[1],sub:g[3]||'',html:()=>dBody(g)})});
 PEND.forEach(p=>{const s=D(p[0]);ev.push({k:'To book or decide',s,e:s,mine:0,tt:p[1],sub:p[2],html:()=>''})});
 return ev.sort((a,b)=>a.s-b.s)}
-const evCard=(e,open)=>{const n=new Date(),cur=e.k!='To book or decide'&&e.s<=n&&n<=e.e;return `<details class="ev ${e.mine?'mine':'dim'} ${cur?'cur':''} ${isNext(e)?'nxt':''} ${e.k=='To book or decide'?'pend':''}" ${evOpen(e,open)?'open':''}><summary><span class="tm">${e.k=='To book or decide'?'—':ft(e.s)}</span><b>${e.tt}</b>${cur?'<span class="now">NOW</span>':isNext(e)?'<span class="nxtb">NEXT</span>':''}</summary><div class="evb">${e.sub?`<div>${e.sub}</div>`:''}${e.html()}</div></details>`};
+const evCard=(e,open)=>{const n=new Date(),cur=e.k!='To book or decide'&&e.s<=n&&n<=e.e,bd=!cur&&e.k=='Travel'&&e.s>n&&e.s-n<=90*6e4;return `<details class="ev ${e.mine?'mine':'dim'} ${cur?'cur':''} ${isNext(e)?'nxt':''} ${e.k=='To book or decide'?'pend':''}" ${evOpen(e,open)?'open':''}><summary><span class="tm">${e.k=='To book or decide'?'—':ft(e.s)}</span><b>${e.tt}</b>${cur?'<span class="now">NOW</span>':bd?`<span class="now">${rt2('BOARDING','बोर्डिंग')} · ${Math.max(1,Math.round((e.s-n)/6e4))} min</span>`:isNext(e)?'<span class="nxtb">NEXT</span>':''}</summary><div class="evb">${e.sub?`<div>${e.sub}</div>`:''}${e.html()}</div></details>`};
 function dayHTML(list,focusOn){const n=new Date();let fi=-1;if(focusOn){fi=list.findIndex(e=>e.k!='To book or decide'&&e.s<=n&&n<=e.e);if(fi<0)fi=list.findIndex(e=>e.s>n&&e.k!='To book or decide');if(fi<0)fi=0}
 const gr={};list.forEach((e,i)=>(gr[e.k]=gr[e.k]||[]).push([e,i]));
 return ['Travel','Stay','Sightseeing','To book or decide'].filter(k=>gr[k]).map(k=>`<div class="grp">${k}</div>`+gr[k].map(([e,i])=>evCard(e,i==fi)).join('')).join('')}
@@ -4153,13 +4154,14 @@ function todayPlan(list,head,all,n){calcNext();
  const ok=e=>e.k!='To book or decide',rk={Travel:0,Sightseeing:1,Stay:2},rkOf=e=>rk[e.k]==null?3:rk[e.k],st=D('1127 1810'),dd=Math.ceil((st-n)/864e5);
  const strip=h=>h.replace(/<button onclick="wimt\([^"]*\)">[^<]*<\/button>/g,'');
  const mine=all.filter(e=>ok(e)&&e.mine);
- const nowL=mine.filter(e=>e.s<=n&&n<=e.e).sort((a,b)=>rkOf(a)-rkOf(b)||a.s-b.s);
- const nx=mine.filter(e=>e.s>n).sort((a,b)=>a.s-b.s),nxL=nx.length?nx.filter(e=>+e.s==+nx[0].s):[];
+ const soon=e=>e.k=='Travel'&&e.s>n&&e.s-n<=90*6e4;/* v81: a train leaving within 90 min is NOW (going to / at the station) */
+ const nowL=mine.filter(e=>(e.s<=n&&n<=e.e)||soon(e)).sort((a,b)=>(soon(b)?1:0)-(soon(a)?1:0)||rkOf(a)-rkOf(b)||a.s-b.s);
+ const nx=mine.filter(e=>e.s>n&&!soon(e)).sort((a,b)=>a.s-b.s),nxL=nx.length?nx.filter(e=>+e.s==+nx[0].s):[];
  const oth=A8.split('').filter(u=>u!=me());
  const evU=u=>{const o=[];T.forEach(t=>{if(px(t[8]).some(x=>x[0]==u))o.push({k:'Travel',s:D(t[4]),e:D(t[5]),tt:t[1]+' '+TR[t[1]][0],no:t[1],sub:t[2]+' '+ft(D(t[4]))+' → '+t[3]+' '+ft(D(t[5]))})});
   Object.entries(stayGroups()).forEach(([key,g])=>{if(g.r.some(s=>s[5].includes(u)))o.push({k:'Stay',s:D(g.f),e:D(g.o),tt:'Stay · '+g.c,key,g,sub:rt2('Check-in','चेक-इन')+' '+ft(D(g.f))+' · '+rt2('check-out','चेक-आउट')+' '+fd(D(g.o))+' '+ft(D(g.o))})});return o};
- const curE=l=>l.filter(e=>e.s<=n&&n<=e.e).sort((a,b)=>rkOf(a)-rkOf(b))[0];
- const nextE=l=>l.filter(e=>e.s>n).sort((a,b)=>a.s-b.s)[0];
+ const curE=l=>l.filter(e=>(e.s<=n&&n<=e.e)||soon(e)).sort((a,b)=>(soon(b)?1:0)-(soon(a)?1:0)||rkOf(a)-rkOf(b))[0];
+ const nextE=l=>l.filter(e=>e.s>n&&!soon(e)).sort((a,b)=>a.s-b.s)[0];
  const gOf=fn=>{const g={};oth.forEach(u=>{const e=fn(evU(u));if(e){const k=e.tt+'|'+(+e.s);(g[k]=g[k]||{e,u:[]}).u.push(u)}});return Object.values(g).sort((a,b)=>a.e.s-b.e.s)};
  const nm=u=>escx(P[u].split(' ')[0]);
  const same=(t,e)=>t[1]==e.no&&+D(t[4])==+e.s;
@@ -7698,7 +7700,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v80-20261201';
+const BUILD='v81-20261201';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8942,6 +8944,35 @@ function push(){if(!ST||ST.sess!=='a'||typeof notifyAll!='function')return;try{i
  notifyAll({kind:'info',title:'🚆 Tickets booked · 16649 Parasuram Exp',body:'Today 1 Dec, Trivandrum Central 18:37 → Kanyakumari 21:30, AC Chair Car C2. Open the app for your seat.',tag:'tk16649',url:'./index.html#today'})}
 let n=0;const t=setInterval(()=>{if(++n>40)return clearInterval(t);if(ST&&ST.sess&&document.getElementById('v')){clearInterval(t);setTimeout(()=>{show();push()},2500)}},1000);
 const st=document.createElement('style');st.textContent=`#ann76{position:fixed;inset:0;z-index:9450;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}.a76{background:var(--bg,#fffaf0);border-radius:20px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)}.a76h{font-size:1.2rem;font-weight:800;margin-bottom:6px}.a76 p{margin:6px 0}.a76m{background:#e8f5e9;border-radius:12px;padding:8px 10px;margin:8px 0}.a76l{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.88rem;margin:8px 0}.a76 button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:#0b6b5e;color:#fff;font-weight:800;font-size:1rem}`;document.head.appendChild(st);
+})();
+</script>
+<script id="v81js">
+/* v81 (1 Dec): TODAY'S WEATHER BY THE HOUR, FIRST. At the top of the Today weather card: the weather now where we are, then the forecast at
+   each of today's remaining events at its time and place (train departure and arrival stations, places, the stay). Open-Meteo hourly by
+   coordinates, kept 30 min. */
+(function(){
+const H={};const hi=()=>ST.lang=='hi';
+async function hourly(la,lo){const k=la.toFixed(2)+','+lo.toFixed(2),c=H[k];if(c&&Date.now()-c.t<30*6e4)return c.d;
+ try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&forecast_days=2&timezone=Asia%2FKolkata`)).json();H[k]={t:Date.now(),d:j};try{localStorage.setItem('yatra_h81_'+k,JSON.stringify({t:Date.now(),d:j}))}catch(e){}return j}
+ catch(e){try{const o=JSON.parse(localStorage.getItem('yatra_h81_'+k)||'null');return o&&o.d}catch(x){return null}}}
+const cityLL=c=>{c=String(c||'');const k=Object.keys(XY).find(x=>c.includes(x)||x.includes(c));return k?XY[k]:null};
+const spotLL=k=>(window.__XY60||{})[k]||null;
+const hm=d=>d.toTimeString().slice(0,5);
+function stops(){const n=new Date(),end=new Date(n);end.setHours(23,59,59,999);let pl=[];try{pl=sc7Plan()}catch(e){}const out=[];
+ /* where we are now */let now=null;try{const a=sc7Act(n);if(a.mode=='live'){if(a.kind=='spot')now={ll:spotLL(a.key),n:(SC7M[a.key]||[a.key])[0]};else if(a.kind=='stay')now={ll:(window.__geoOf&&__geoOf(a.st.city)||{}).ll||cityLL(a.st.city),n:a.st.city};else if(a.kind=='station'||a.kind=='train'){const nm=a.kind=='station'?a.name:a.st.from;now={ll:cityLL(nm)||cityLL(a.st.from),n:nm}}}}catch(e){}
+ if(!now||!now.ll){try{const c=typeof placeOn8=='function'?placeOn8(n,me()):'';now={ll:cityLL(c),n:c}}catch(e){}}
+ if(now&&now.ll)out.push({t:n,ll:now.ll,n:now.n,now:1});
+ pl.filter(x=>x.s>n&&x.s<=end||(x.kind=='train'&&x.e>n&&x.e<=end)).forEach(x=>{if(x.kind=='spot'){const ll=spotLL(x.key);if(ll&&x.s>n)out.push({t:x.s,ll,n:(SC7M[x.key]||[x.key])[0]})}
+  else if(x.kind=='train'){if(x.s>n){const ll=cityLL(x.from);if(ll)out.push({t:x.s,ll,n:x.from,tag:hi()?'प्रस्थान':'departs'})}if(x.e<=end){const ll=cityLL(x.to);if(ll)out.push({t:x.e,ll,n:x.to,tag:hi()?'आगमन':'arrives'})}}
+  else if(x.kind=='stay'&&x.s>n){const ll=(window.__geoOf&&__geoOf(x.city)||{}).ll||cityLL(x.city);if(ll)out.push({t:x.s,ll,n:x.city,tag:hi()?'ठहराव':'stay'})}});
+ const seen=new Set();return out.sort((a,b)=>a.t-b.t).filter(x=>{const k=x.n+hm(x.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8)}
+async function fill(){const box=document.getElementById('wx81');if(!box)return;const L=stops();if(!L.length){box.remove();return}
+ const cells=await Promise.all(L.map(async x=>{const j=await hourly(x.ll[0],x.ll[1]);let tC='–',ic='·',pr='';
+  if(j){if(x.now&&j.current){tC=Math.round(j.current.temperature_2m);ic=(WT8(j.current.weather_code)||[''])[0]}const iso=x.t.getFullYear()+'-'+String(x.t.getMonth()+1).padStart(2,'0')+'-'+String(x.t.getDate()).padStart(2,'0')+'T'+String(x.t.getHours()).padStart(2,'0')+':00';const i=j.hourly?j.hourly.time.indexOf(iso):-1;if(i>=0){if(!x.now){tC=Math.round(j.hourly.temperature_2m[i]);ic=(WT8(j.hourly.weather_code[i])||[''])[0]}pr=j.hourly.precipitation_probability[i]}}
+  return `<div class="w81c ${x.now?'now':''}"><small>${x.now?(hi()?'अभी':'NOW'):hm(x.t)}${x.tag?' · '+x.tag:''}</small><span class="w81i">${ic}</span><b>${tC}°</b>${pr!==''&&pr!=null?`<em>💧${pr}%</em>`:''}<span class="w81n">${escx(String(x.n)).slice(0,26)}</span></div>`}));
+ const b=document.getElementById('wx81');if(b)b.innerHTML=`<div class="w81h">🕐 ${hi()?'आज · समय के हिसाब से मौसम':'Today · weather by the hour'}</div><div class="w81r">${cells.join('')}</div>`}
+const _wx=wx;wx=async function(){const r=await _wx.apply(this,arguments);try{const el=document.getElementById('wx');if(el&&!document.getElementById('wx81')){const d=document.createElement('div');d.id='wx81';el.prepend(d);fill()}}catch(e){}return r};
+const st=document.createElement('style');st.textContent=`#wx81{margin-bottom:10px}.w81h{font-weight:800;margin:0 0 6px}.w81r{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.w81c{flex:0 0 auto;min-width:92px;border-radius:14px;padding:8px 10px;background:#ffffff1f;border:1px solid #ffffff33;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.w81c.now{background:#fff;color:#0b3d91;border-color:#fff}.w81c small{font-weight:800;font-size:.7rem;opacity:.85}.w81i{font-size:1.4rem;line-height:1.2}.w81c b{font-size:1.1rem}.w81c em{font-style:normal;font-size:.75rem;opacity:.85}.w81n{font-size:.72rem;opacity:.85;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st);
 })();
 </script>
 <style id="v59css">
