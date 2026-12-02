@@ -7703,7 +7703,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v84-20261201';
+const BUILD='v85-20261202';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8844,7 +8844,7 @@ const _ws=window.wmSet;if(typeof _ws=='function')window.wmSet=function(k){try{to
    the day evenly between the stops. Other days keep the even split. Hours are [start, end] in local time. */
 (function(){
 const SCH=()=>{let c=0;
- return {'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
+ return {'1203':{meenakshi:[6,9.5],thirupparankundram:[16.5,18]},'1204':{ramanathaswamy:[16,19]},'1205':{dhanushkodi:[8,12],pamban:[14,16]},'1206':{srirangam:[7.5,12],thiruvanaikaval:[14.5,15.75],samayapuram:[16,17],rockfort:[17.5,19]},'1208':{tirumala:[6,16]},'1209':{tiruchanoor:[7,9.5],srikalahasti:[12,15],kapila:[16.5,18]},'1210':{kailasanathar:[16,17],kanchipuram:[17.25,18.25],ekambareswarar:[18.5,19.25],varadharaja:[19.25,20]},'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
   '1201':c===1?{kovalam:[7,9.5],azhimala:[10,11],chenkal:[11.25,13],nagercoil:[17.3,20.3],kanyakumari:[21.33,22]}:{kovalam:[6.25,8],azhimala:[8.5,9.5],chenkal:[9.75,11.25],zoo:[13,16.5]}}};
 const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
@@ -9002,6 +9002,20 @@ async function load(){if(typeof SB=='undefined'||!SB.url||!ST||!ST.sess)return;l
 let n=0;const t=setInterval(()=>{if(++n>60)return clearInterval(t);if(ST&&ST.sess){clearInterval(t);load()}},1500);
 setInterval(()=>{if(ST&&ST.sess)load()},10*60e3);
 window.__encOrig=ENC;
+})();
+</script>
+<script id="v85js">
+/* v85 (2 Dec): pure-veg food suggestions on each remaining day's sightseeing card (from travel guides; check reviews and hours on the day). */
+(function(){
+const F={'1202':'🍽 Hotel Saravana, Sannathi St (6:30 AM–10:30 PM) · Hotel Annapoorna near bus stand',
+ '1203':'🍽 Murugan Idli Shop (tiffin) · Sree Sabarees near the temple (meals) · Famous Jigarthanda, East Marret St',
+ '1204':'🍽 Lunch 12–3 (meals only then): Gujarat Bhavan · Siva Sakthi Bhojanalaya (East gate) · Ganesh Mess (West gate) · Shabari near Agni Theertham',
+ '1205':'🍽 Sri Murugan Mess (meals, sambar rice) · Hotel Aryaas in Goswami Mutt',
+ '1206':'🍽 Sri Krishna Bhavan, Srirangam (no onion/garlic, cash) · New Maduraa Hotel or Vasanta Bhavan (meals) · Shri Sangeethas near Chathiram (dinner)',
+ '1208':'🍽 Free TTD Annaprasadam, Matrusri Tarigonda Vengamamba complex, Tirumala',
+ '1209':'🍽 Pure-veg tiffin and meals around Tirupati bus stand / railway station',
+ '1210':'🍽 Neo Sri Rama Cafe near Kamakshi temple · Saravana Bhavan (check pure veg) · Saisangeet · Kanchipuram idli prasadam at Varadharaja'};
+SG.forEach(g=>{const f=F[g[0]];if(f&&!String(g[3]||'').includes('🍽'))g[3]=(g[3]?g[3]+' · ':'')+f});
 })();
 </script>
 <style id="v59css">
