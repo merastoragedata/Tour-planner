@@ -7704,7 +7704,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v87-20261203';
+const BUILD='v88-20261203';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -8845,7 +8845,7 @@ const _ws=window.wmSet;if(typeof _ws=='function')window.wmSet=function(k){try{to
    the day evenly between the stops. Other days keep the even split. Hours are [start, end] in local time. */
 (function(){
 const SCH=()=>{let c=0;
- return {'1203':{meenakshi:[6,9.5],thirupparankundram:[16.5,18]},'1204':{ramanathaswamy:[16,19]},'1205':{dhanushkodi:[8,12]},'1206':{thanjavur:[6,8.25],srirangam:[10,15.75],thiruvanaikaval:[16,17],rockfort:[17.5,19]},'1208':{tirumala:[6,16]},'1209':{tiruchanoor:[7,9.5],srikalahasti:[12,15],kapila:[16.5,18]},'1210':{kailasanathar:[16,17],kanchipuram:[17.25,18.25],ekambareswarar:[18.5,19.25],varadharaja:[19.25,20]},'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
+ return {'1203':{meenakshi:[6,9.5],thirupparankundram:[16.5,18]},'1204':{ramanathaswamy:[16,19]},'1205':{dhanushkodi:[8,12]},'1206':{thanjavur:[7.5,12.75],srirangam:[15.5,18.5],thiruvanaikaval:[18.75,19.75]},'1208':{tirumala:[6,16]},'1209':{tiruchanoor:[7,9.5],srikalahasti:[12,15],kapila:[16.5,18]},'1210':{kailasanathar:[16,17],kanchipuram:[17.25,18.25],ekambareswarar:[18.5,19.25],varadharaja:[19.25,20]},'1202':{kanyakumari:[6,10],kumariamman:[10.25,10.9],suchindram:[11.5,12.25]},'1130':{padmanabha:[6.5,9],pazhavangadi:[9.25,10],attukal:[10.25,11.75],poovar:[14,16.5],kovalam:[17,19]},
   '1201':c===1?{kovalam:[7,9.5],azhimala:[10,11],chenkal:[11.25,13],nagercoil:[17.3,20.3],kanyakumari:[21.33,22]}:{kovalam:[6.25,8],azhimala:[8.5,9.5],chenkal:[9.75,11.25],zoo:[13,16.5]}}};
 const md=d=>String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const at=(d,h)=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
@@ -9046,11 +9046,11 @@ try{if(typeof XYC!='undefined'&&!XYC.VTV)XYC.VTV=[9.335,78.95]}catch(e){}
 {const _ac=applyChoices;applyChoices=function(){_ac.apply(this,arguments);try{PEND[3][0]='1204 0700';PEND[3][2]='Decided · 56711 Madurai 07:00 → Rameswaram 10:25 · unreserved (general) tickets at the counter · crosses the Pamban bridge about 10:10'}catch(e){}}}
 try{applyChoices()}catch(e){}
 /* rows */
-SC7SG.forEach(r=>{if(String(r[0])==String(/Dhanushkodi/))r[1]=['dhanushkodi'];if(String(r[0])==String(/Rockfort/))r[1]=['srirangam','thiruvanaikaval','rockfort']});
+SC7SG.forEach(r=>{if(String(r[0])==String(/Dhanushkodi/))r[1]=['dhanushkodi'];if(String(r[0])==String(/Rockfort/))r[1]=['srirangam','thiruvanaikaval']});
 SC7SG.unshift([/Thanjavur|Brihadeeswarar/,['thanjavur']]);
 SG.forEach(g=>{if(g[0]=='1205'&&g[1]=='Dhanushkodi')g[3]='Early start: Dhanushkodi and Arichal Munai 8–12 · afternoon Dr Kalam memorial · 16752 at 18:00 to Trichy · Pamban bridge was seen from the 56711 on 4 Dec'+(String(g[3]).includes('🍽')?' · '+String(g[3]).split(' · ').filter(x=>x.includes('🍽')).join(' · '):'');
- if(g[0]=='1206'&&/Rockfort/.test(g[1])){g[1]='Srirangam passes, Thiruvanaikaval, Rockfort Ucchi Pillayar';g[3]='Srirangam 10 AM: Thayar (all 8) + Perumal (Harmangal, Saloniya, Suresh, Divya) · 3 PM: Perumal (Ashish, Krati, Shanti, Atul, Divya) · Thiruvanaikaval 4 PM · Rockfort 5:30 PM sunset · 16780 at 22:15'+(String(g[3]).includes('🍽')?' · '+String(g[3]).split(' · ').filter(x=>x.includes('🍽')).join(' · '):'')}});
-if(!SG.some(g=>/Thanjavur/.test(g[1]))){const i=SG.findIndex(g=>g[0]=='1206');SG.splice(i<0?SG.length:i,0,['1206','Thanjavur Brihadeeswarar (Big Temple)','temple','First train from Trichy Jn (about 5 AM; check NTES the night before) · Big Temple opens 6 AM · back by train or cab straight to Srirangam by 10 AM'])}
+ if(g[0]=='1206'&&/Rockfort/.test(g[1])){g[1]='Srirangam passes, Thiruvanaikaval';g[3]='1–3:30 PM lunch and travel back from Thanjavur · Srirangam 3:30–6:30 PM: Thayar and Perumal with the passes (temple says the passes still work in the evening) · Thiruvanaikaval 6:45 PM · 16780 at 22:15'+(String(g[3]).includes('🍽')?' · '+String(g[3]).split(' · ').filter(x=>x.includes('🍽')).join(' · '):'')}});
+if(!SG.some(g=>/Thanjavur/.test(g[1]))){const i=SG.findIndex(g=>g[0]=='1206');SG.splice(i<0?SG.length:i,0,['1206','Thanjavur Brihadeeswarar (Big Temple)','temple','Train from Trichy Jn about 6:30 (check NTES the night before) · Big Temple 7:30 · Maratha Palace and Saraswathi Mahal from 9 AM · lunch and back 1–3:30 PM by train or cab'])}
 SC7M.thanjavur=['Thanjavur Brihadeeswarar Temple','तंजावुर बृहदीश्वर मंदिर','Thanjavur','madurai'];
 try{if(window.__XY60)__XY60.thanjavur=[10.7828,79.1318]}catch(e){}
 SC7S.thanjavur=(h,n,ph,p)=>{const by=258;let b=sc7Hills(232,18,p.mt,23,.6)+`<rect x="-900" y="${by}" width="2200" height="200" fill="#d8c8a4"/><rect x="40" y="${by-14}" width="320" height="14" fill="#c9b090"/>`;let y=by-14,w=150;
