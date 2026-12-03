@@ -7704,7 +7704,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v88-20261203';
+const BUILD='v88b-20261203';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -9047,7 +9047,7 @@ try{if(typeof XYC!='undefined'&&!XYC.VTV)XYC.VTV=[9.335,78.95]}catch(e){}
 try{applyChoices()}catch(e){}
 /* rows */
 SC7SG.forEach(r=>{if(String(r[0])==String(/Dhanushkodi/))r[1]=['dhanushkodi'];if(String(r[0])==String(/Rockfort/))r[1]=['srirangam','thiruvanaikaval']});
-SC7SG.unshift([/Thanjavur|Brihadeeswarar/,['thanjavur']]);
+SC7SG.unshift([/Thanjavur|Brihadeeswarar/,['thanjavur']],[/Srirangam passes/,['srirangam','thiruvanaikaval']]);
 SG.forEach(g=>{if(g[0]=='1205'&&g[1]=='Dhanushkodi')g[3]='Early start: Dhanushkodi and Arichal Munai 8–12 · afternoon Dr Kalam memorial · 16752 at 18:00 to Trichy · Pamban bridge was seen from the 56711 on 4 Dec'+(String(g[3]).includes('🍽')?' · '+String(g[3]).split(' · ').filter(x=>x.includes('🍽')).join(' · '):'');
  if(g[0]=='1206'&&/Rockfort/.test(g[1])){g[1]='Srirangam passes, Thiruvanaikaval';g[3]='1–3:30 PM lunch and travel back from Thanjavur · Srirangam 3:30–6:30 PM: Thayar and Perumal with the passes (temple says the passes still work in the evening) · Thiruvanaikaval 6:45 PM · 16780 at 22:15'+(String(g[3]).includes('🍽')?' · '+String(g[3]).split(' · ').filter(x=>x.includes('🍽')).join(' · '):'')}});
 if(!SG.some(g=>/Thanjavur/.test(g[1]))){const i=SG.findIndex(g=>g[0]=='1206');SG.splice(i<0?SG.length:i,0,['1206','Thanjavur Brihadeeswarar (Big Temple)','temple','Train from Trichy Jn about 6:30 (check NTES the night before) · Big Temple 7:30 · Maratha Palace and Saraswathi Mahal from 9 AM · lunch and back 1–3:30 PM by train or cab'])}
