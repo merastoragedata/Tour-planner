@@ -810,7 +810,7 @@ const T=[
 ['2960088762','12626','Nagpur','Thiruvananthapuram','1128 1150','1129 2150','3A',4224.5,'s=B4/9|l=B4/12'],
 ['2264030172','12626','Vijayawada','Thiruvananthapuram','1128 2225','1129 2150','3E',4554.95,'a=M1/74|k=M1/75|v=M1/76'],
 ['UR-56824','56824','Tiruchirappalli','Thanjavur','1206 0730','1206 0845','GEN',0,'a=UR|k=UR|s=UR|t=UR'],
-['RES-TJTPJ','22675','Thanjavur','Tiruchirappalli','1206 1356','1206 1515','RES',0,'a=TB|k=TB|s=TB|t=TB'],
+['7006924016','22675','Thanjavur','Tiruchirappalli','1206 1356','1206 1515','SL',733.6,'a=S4/52|k=S4/49|s=S4/50|t=S4/53'],
 ['UR-56711','56711','Madurai','Rameswaram','1204 0700','1204 1025','GEN',0,'a=UR|k=UR|s=UR|h=UR|l=UR|t=UR|u=UR|d=UR'],
 ['7005921427','16649','Thiruvananthapuram','Kanyakumari','1201 1837','1201 2130','CC',1105.4,'d=C2/39/WS|k=C2/30/WS|s=C2/31|l=C2/38'],
 ['5005921308','16649','Thiruvananthapuram','Kanyakumari','1201 1837','1201 2130','CC',1105.4,'u=C2/32|a=C2/35/WS|h=C2/33|t=C2/34/WS'],
@@ -849,7 +849,7 @@ const S=[
 ['Hotel Aalayam (TTDC) · 1 room · 8 guests','Kanchipuram','1210 1200','1211 1000',5630,A8,'Fully paid by Ashish · Order HD5617762','HD5617762'],
 ['Srinivasam Rest House (TTD) · room with 2 beds and attached toilet','Tirupati','1207 1200','1208 1200',210,'ud','TTD accommodation · report 12:00–5:59 PM on 7 Dec · 24 hours only · ₹421 paid incl. ₹211 refundable caution deposit · IAJS24092606384460','IAJS24092606384460']];
 // default payer for bookings whose payment is known (admin can still change it)
-const DEFPAID={'5005921308':'a','7005921427':'u','IAJS24092606384460':'u','6112687482':'a','dp_ACK20265100002730699':'u','dp_ACK20264200002728035':'u','dp_ACK20265500002736927':'u','HD5617762':'a','SMH-262':'a','101997072':'a','101997090':'a','ACK20264400002745479':'a','ACK20264700002745545':'a','ACK20260400002745519':'a','ACK20260400002745584':'a'};
+const DEFPAID={'7006924016':'a','5005921308':'a','7005921427':'u','IAJS24092606384460':'u','6112687482':'a','dp_ACK20265100002730699':'u','dp_ACK20264200002728035':'u','dp_ACK20265500002736927':'u','HD5617762':'a','SMH-262':'a','101997072':'a','101997090':'a','ACK20264400002745479':'a','ACK20264700002745545':'a','ACK20260400002745519':'a','ACK20260400002745584':'a'};
 // phone numbers to call straight from a stay card
 const STC={'Kovalam':['Santa Maria Hostel Kovalam','+916238368009'],'Tirupati':['TTD call centre','18004254141']};
 // sightseeing from your itinerary: [MMDD,title,scene,note] (days are tentative)
@@ -7716,7 +7716,7 @@ const st=document.createElement('style');st.textContent=`
 (function(){
 const $q=s=>document.querySelector(s);
 const tt=(a,b)=>{try{return rt2(a,b)}catch(e){return a}};
-const BUILD='v90b-20261206';
+const BUILD='v91-20261206';
 
 /* ---------- 1. pause what is off screen ---------- */
 const SEL='#mgrow > *, #wx8s, .wx8s, .cvg, #v svg.s7svg, #v .mgi, #v .p4h, #v .pzh, #v .dpg > *, #wm svg';
@@ -9002,16 +9002,16 @@ const st=document.createElement('style');st.textContent=`#wx81{margin-bottom:10p
 (function(){
 const ENC={},CN='yatra-enc';
 const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-async function one(pnr,k){if(ENC[pnr])return;try{let blob=null;const ck='enc/'+pnr+'.jpg';
+async function one(pnr,k){if(ENC[pnr])return;try{let blob=null;const isPdf=/^pdf:/.test(k);k=String(k).replace(/^pdf:/,'');const mt=isPdf?'application/pdf':'image/jpeg';const ck='enc/'+pnr+(isPdf?'.pdf':'.jpg');
   if(window.caches){try{const c=await caches.open(CN),m=await c.match(ck);if(m)blob=await m.blob()}catch(e){}}
   if(!blob){const r=await fetch('docs/enc/'+pnr+'.bin',{cache:'no-cache'});if(!r.ok)return;const buf=new Uint8Array(await r.arrayBuffer());
    const key=await crypto.subtle.importKey('raw',b2u(k),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
-   blob=new Blob([pt],{type:'image/jpeg'});try{if(window.caches){const c=await caches.open(CN);await c.put(ck,new Response(blob,{headers:{'Content-Type':'image/jpeg'}}))}}catch(e){}}
-  ENC[pnr]=URL.createObjectURL(blob)}catch(e){}}
+   blob=new Blob([pt],{type:mt});try{if(window.caches){const c=await caches.open(CN);await c.put(ck,new Response(blob,{headers:{'Content-Type':mt}}))}}catch(e){}}
+  ENC[pnr]=URL.createObjectURL(blob);ENC[pnr+'#pdf']=isPdf}catch(e){}}
 async function load(){if(typeof SB=='undefined'||!SB.url||!ST||!ST.sess)return;let keys=null;try{const r=await sbf('yatra_kv?select=val&key=eq.tkkeys').then(r=>r.json());keys=r&&r[0]&&r[0].val}catch(e){}
  if(!keys){try{keys=JSON.parse(localStorage.getItem('yatra_tkkeys')||'null')}catch(e){}}else{try{localStorage.setItem('yatra_tkkeys',JSON.stringify(keys))}catch(e){}}
  if(!keys)return;const before=Object.keys(ENC).length;await Promise.all(Object.entries(keys).map(([p,k])=>one(p,k)));if(Object.keys(ENC).length!==before){try{render()}catch(e){}}}
-{const _dl=drvList;drvList=function(id){let l=[];try{l=_dl(id)||[]}catch(e){}if(ENC[id]&&!l.some(f=>f.enc))l=l.concat([{l:'Image',path:'tickets/'+id+'.jpg',u:ENC[id],pdf:false,enc:1}]);return l};window.drvList=drvList}
+{const _dl=drvList;drvList=function(id){let l=[];try{l=_dl(id)||[]}catch(e){}if(ENC[id]&&!l.some(f=>f.enc)){const pd=!!ENC[id+'#pdf'];l=l.concat([{l:pd?'PDF':'Image',path:'tickets/'+id+(pd?'.pdf':'.jpg'),u:ENC[id],pdf:pd,enc:1}])}return l};window.drvList=drvList}
 let n=0;const t=setInterval(()=>{if(++n>60)return clearInterval(t);if(ST&&ST.sess){clearInterval(t);load()}},1500);
 setInterval(()=>{if(ST&&ST.sess)load()},10*60e3);
 window.__encOrig=ENC;
@@ -9103,8 +9103,8 @@ Tiruchirappalli|17:35||1`};
 /* return choice: 22675 (default) or 56819 */
 const J=PEND.length;PEND.push(['1206 1356','Thanjavur → Trichy (Team Ashish)','22675 Chozhan SF Exp 13:56 → 15:15 (book reservation) · or 56819 at 16:00 · admin decides']);PEND0.push(PEND[J].slice());
 OPT0[J]=['22675 Chozhan SF Exp · Thanjavur 13:56 → Trichy 15:15 · reserved (default)','56819 Passenger · Thanjavur 16:00 → Trichy 17:35 · unreserved'];
-const row=T.find(t=>t[0]=='RES-TJTPJ');
-{const _ac=applyChoices;applyChoices=function(){_ac.apply(this,arguments);try{const c=(ST.choice||{})[J];if(c===1){row[1]='56819';row[4]='1206 1600';row[5]='1206 1735';row[6]='GEN';row[8]='a=UR|k=UR|s=UR|t=UR';PEND[J][0]='1206 1600';PEND[J][2]='Decided · 56819 Passenger 16:00 → 17:35 (unreserved)'}else{row[1]='22675';row[4]='1206 1356';row[5]='1206 1515';row[6]='RES';row[8]='a=TB|k=TB|s=TB|t=TB';PEND[J][0]='1206 1356';if(c!==0)PEND[J][2]='Default · 22675 Chozhan SF Exp 13:56 → 15:15 · book the reservation (or the admin can pick 56819 at 16:00)'}
+const row=T.find(t=>t[0]=='7006924016');
+{const _ac=applyChoices;applyChoices=function(){_ac.apply(this,arguments);try{const c=(ST.choice||{})[J];if(c===1){row[1]='56819';row[4]='1206 1600';row[5]='1206 1735';row[6]='GEN';row[8]='a=UR|k=UR|s=UR|t=UR';PEND[J][0]='1206 1600';PEND[J][2]='Decided · 56819 Passenger 16:00 → 17:35 (unreserved)'}else{row[1]='22675';row[4]='1206 1356';row[5]='1206 1515';row[6]='SL';row[8]='a=S4/52|k=S4/49|s=S4/50|t=S4/53';PEND[J][0]='1206 1356';if(c!==0)PEND[J][2]='Booked · 22675 Chozhan SF Exp 13:56 → 15:15 · Sleeper S4 · PNR 7006924016 (the admin can still pick 56819 at 16:00 if you miss it)'}
  for(const k in RTC)delete RTC[k]}catch(e){}}}
 try{applyChoices()}catch(e){}
 {const _s=seat;seat=function(cl,v){if(v=='TB')return {txt:ST.lang=='hi'?'आरक्षण करना है':'Reservation to book'};return _s.apply(this,arguments)}}
